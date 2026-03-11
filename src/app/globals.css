@@ -1,26 +1,249 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* ── Base ── */
+  --color-base: #080C0A;
+  --color-surface: #0F1510;
+  --color-surface-raised: #162018;
+  --color-border: #1E2E22;
+
+  /* ── Primary Green (brand) ── */
+  --color-green-bright: #22C55E;
+  --color-green-mid: #16A34A;
+  --color-green-dim: #14532D;
+  --color-green-glow: rgba(34, 197, 94, 0.12);
+
+  /* ── Tactical Accents ── */
+  --color-amber: #D97706;
+  --color-steel: #94A3B8;
+  --color-slate: #334155;
+  --color-white-soft: #E2E8F0;
+
+  /* ── Legacy aliases (mapped to new palette) ── */
+  --color-base-dark: #080C0A;
+  --color-base-mid: #0F1510;
+  --color-base-panel: #162018;
+  --color-accent-green: #22C55E;
+  --color-accent-green-dk: #16A34A;
+  --color-accent-amber: #D97706;
+  --color-accent-amber-lt: #F59E0B;
+  --color-accent-blue: #22C55E;
+  --color-accent-blue-lt: #16A34A;
+  --color-alert-red: #EF4444;
+  --color-text-primary: #E2E8F0;
+  --color-text-muted: #94A3B8;
+  --color-text-dim: #334155;
+  --color-neutral-slate: #0F1510;
+
+  /* ── Typography ── */
+  --font-sans: var(--font-inter);
+  --font-mono: "Share Tech Mono", "JetBrains Mono", monospace;
+  --font-tac: "Rajdhani", "Inter", sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* ── Body ── */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-base);
+  color: var(--color-white-soft);
+  scroll-behavior: smooth;
+  overscroll-behavior-y: none;
+  font-family: var(--font-sans);
+  line-height: 1.7;
+}
+
+/* ── Tactical heading class ── */
+.font-tac {
+  font-family: "Rajdhani", "Inter", sans-serif;
+  letter-spacing: 0.04em;
+}
+
+/* ── Headings ── */
+.font-headings {
+  letter-spacing: -0.02em;
+}
+
+/* ── HUD / Mono readouts ── */
+.hud-mono {
+  font-family: "JetBrains Mono", "Share Tech Mono", monospace;
+  color: var(--color-green-bright);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Labels / Tags ── */
+.label-tag {
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background-color: var(--color-green-dim);
+  color: var(--color-green-mid);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+/* ── Scanlines overlay ── */
+@utility scanlines {
+  background: repeating-linear-gradient(to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.18) 2px,
+      rgba(0, 0, 0, 0.18) 4px);
+}
+
+/* ── Phosphor glow text ── */
+@utility phosphor {
+  text-shadow:
+    0 0 6px currentColor,
+    0 0 14px currentColor;
+}
+
+/* ── Green glow ── */
+@utility green-glow {
+  box-shadow:
+    0 0 0 1px rgba(34, 197, 94, 0.25),
+    0 0 24px rgba(34, 197, 94, 0.12),
+    inset 0 0 20px rgba(34, 197, 94, 0.05);
+}
+
+/* ── Amber glow ── */
+@utility amber-glow {
+  box-shadow:
+    0 0 0 1px rgba(217, 119, 6, 0.25),
+    0 0 20px rgba(217, 119, 6, 0.15),
+    inset 0 0 20px rgba(217, 119, 6, 0.05);
+}
+
+/* ── Grid reticle background ── */
+@utility tactical-grid {
+  background-image:
+    linear-gradient(rgba(34, 197, 94, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 197, 94, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── Corner bracket (HUD brackets) ── */
+@utility bracket-corners {
+  --b: 14px;
+  --t: 1px;
+  --bracket-color: var(--color-green-mid);
+  background:
+    conic-gradient(from 90deg at top var(--t) left var(--b), #0000 25%, var(--bracket-color) 0) top left,
+    conic-gradient(from 180deg at top var(--t) right var(--b), #0000 25%, var(--bracket-color) 0) top right,
+    conic-gradient(from 0deg at bottom var(--t) left var(--b), #0000 25%, var(--bracket-color) 0) bottom left,
+    conic-gradient(from 270deg at bottom var(--t) right var(--b), #0000 25%, var(--bracket-color) 0) bottom right;
+  background-repeat: no-repeat;
+  background-size: calc(var(--b) + var(--t)) calc(var(--b) + var(--t));
+}
+
+/* ── Diagonal line texture overlay ── */
+@utility diagonal-texture {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(34, 197, 94, 0.03) 8px,
+    rgba(34, 197, 94, 0.03) 9px
+  );
+}
+
+/* ── Card base style ── */
+.card-surface {
+  background: linear-gradient(135deg, var(--color-surface-raised), var(--color-surface));
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  transition: all 300ms ease-out;
+}
+
+.card-surface:hover {
+  border-color: var(--color-green-mid);
+  box-shadow: 0 0 24px rgba(34, 197, 94, 0.12);
+}
+
+/* ── Hero radial gradient ── */
+.hero-gradient {
+  background: radial-gradient(ellipse at top, #0D1F12 0%, #080C0A 70%);
+}
+
+/* ── Status pill styles ── */
+.pill-active {
+  background-color: var(--color-green-dim);
+  color: var(--color-green-bright);
+}
+
+.pill-warning {
+  background-color: rgba(217, 119, 6, 0.1);
+  color: var(--color-amber);
+}
+
+.pill-offline {
+  background-color: rgba(51, 65, 85, 0.2);
+  color: var(--color-steel);
+}
+
+/* ── Thin section dividers ── */
+.section-divider {
+  border-top: 1px solid var(--color-border);
+}
+
+/* ── Pulse dot animation ── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.5); }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* ── Incident marker ping animation ── */
+@keyframes incident-ping {
+  0% { transform: scale(1); opacity: 0.4; }
+  75%, 100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* ── Leaflet popup overrides — Airbnb-style cards ── */
+.incident-popup-airbnb.leaflet-popup {
+  margin-bottom: 8px !important;
+}
+
+.incident-popup-airbnb .leaflet-popup-content-wrapper {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.incident-popup-airbnb .leaflet-popup-content {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: normal !important;
+  width: auto !important;
+}
+
+.incident-popup-airbnb .leaflet-popup-tip-container {
+  display: none !important;
+}
+
+/* Hide the default Leaflet close button — we use our own inside the card */
+.incident-popup-airbnb .leaflet-popup-close-button {
+  display: none !important;
+}
+
+/* Kill any remaining white/light backgrounds from Leaflet internals */
+.incident-popup-airbnb,
+.incident-popup-airbnb .leaflet-popup-content-wrapper,
+.incident-popup-airbnb .leaflet-popup-content,
+.incident-popup-airbnb .leaflet-popup-tip {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* ── Remove default Leaflet marker chrome ── */
+.incident-marker-airbnb {
+  background: transparent !important;
+  border: none !important;
 }
