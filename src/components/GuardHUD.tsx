@@ -47,7 +47,7 @@ export default function GuardHUD({ scrollYProgress }: GuardHUDProps) {
                         {/* Hidden logo here because Navbar will handle the top left logo */}
                     </div>
                     <div className="flex items-center gap-2 bg-base/40 backdrop-blur-md rounded-full px-4 py-1.5 border border-border">
-                        <div className="w-2 h-2 rounded-full bg-green-bright animate-pulse-dot" />
+                        <div className="w-2 h-2 rounded-full bg-green-bright opacity-80" />
                         <span className="font-mono text-xs text-green-bright font-medium tracking-wider">
                             {HUD_DATA.phases.phase1.status}
                         </span>

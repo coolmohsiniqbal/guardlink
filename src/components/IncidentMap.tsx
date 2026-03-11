@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import { motion, MotionValue, useTransform } from "framer-motion";
@@ -22,12 +22,26 @@ function MapController() {
     return null;
 }
 
-/* ── Alert data — incidents only, NATO callsigns ── */
+/* ── Component to auto-open all popups once map is ready ── */
+function AutoOpenPopups({ markerRefs }: { markerRefs: React.MutableRefObject<(L.Marker | null)[]> }) {
+    const map = useMap();
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            markerRefs.current.forEach((m) => {
+                if (m) m.openPopup();
+            });
+        }, 600);
+        return () => clearTimeout(timer);
+    }, [map, markerRefs]);
+    return null;
+}
+
+/* ── Alert data — incidents only, NATO callsigns, spread across London ── */
 const ALERTS = [
     {
         id: 1,
         type: "Trespass" as const,
-        pos: [51.5140, -0.1450] as [number, number],
+        pos: [51.5168, -0.1530] as [number, number],
         location: "Selfridges Entrance",
         time: "2 min ago",
         severity: "Medium",
@@ -37,7 +51,7 @@ const ALERTS = [
     {
         id: 2,
         type: "Theft" as const,
-        pos: [51.5148, -0.1410] as [number, number],
+        pos: [51.5128, -0.1370] as [number, number],
         location: "John Lewis — Floor 2",
         time: "8 min ago",
         severity: "High",
@@ -47,7 +61,7 @@ const ALERTS = [
     {
         id: 3,
         type: "Fire" as const,
-        pos: [51.5152, -0.1380] as [number, number],
+        pos: [51.5180, -0.1280] as [number, number],
         location: "Oxford Circus Station",
         time: "14 min ago",
         severity: "Critical",
@@ -57,7 +71,7 @@ const ALERTS = [
     {
         id: 4,
         type: "Theft" as const,
-        pos: [51.5135, -0.1470] as [number, number],
+        pos: [51.5112, -0.1480] as [number, number],
         location: "Primark — Ground Floor",
         time: "22 min ago",
         severity: "Medium",
@@ -116,9 +130,10 @@ const createMarker = (type: keyof typeof CFG) => {
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [isClient, setIsClient] = useState(false);
+    const markerRefs = useRef<(L.Marker | null)[]>([]);
     useEffect(() => { setIsClient(true); }, []);
 
-    const mapCenter: [number, number] = [51.5146, -0.1420];
+    const mapCenter: [number, number] = [51.5148, -0.1400];
     const mapOpacity = useTransform(scrollYProgress, [0.40, 0.417, 0.55], [0, 0, 1]);
     const mapY = useTransform(scrollYProgress, [0.40, 0.417, 0.55], [80, 80, 0]);
 
@@ -126,17 +141,23 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
 
     return (
         <motion.div style={{ opacity: mapOpacity, y: mapY }} className="absolute inset-0 z-0 bg-base">
-            <MapContainer center={mapCenter} zoom={16} scrollWheelZoom={false} className="w-full h-full" zoomControl={false}>
+            <MapContainer center={mapCenter} zoom={15} scrollWheelZoom={false} className="w-full h-full" zoomControl={false}>
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                 <MapController />
+                <AutoOpenPopups markerRefs={markerRefs} />
 
-                {ALERTS.map((a) => {
+                {ALERTS.map((a, idx) => {
                     const t = CFG[a.type];
                     const s = SEV[a.severity] || SEV.Medium;
 
                     return (
-                        <Marker key={a.id} position={a.pos} icon={createMarker(a.type)}>
-                            <Popup className="incident-popup-airbnb" closeButton={false} maxWidth={280} minWidth={260}>
+                        <Marker
+                            key={a.id}
+                            position={a.pos}
+                            icon={createMarker(a.type)}
+                            ref={(el) => { markerRefs.current[idx] = el as L.Marker | null; }}
+                        >
+                            <Popup className="incident-popup-airbnb" closeButton={false} closeOnClick={false} autoClose={false} maxWidth={280} minWidth={260}>
                                 <div style={{
                                     background: "linear-gradient(135deg, #162018, #0F1510)",
                                     border: `1px solid ${t.bdr}`,
@@ -147,36 +168,11 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                     minWidth: "240px",
                                     position: "relative",
                                 }}>
-                                    {/* ── Close button ── */}
-                                    <button
-                                        onClick={(e) => {
-                                            const popup = (e.currentTarget as HTMLElement).closest(".leaflet-popup");
-                                            if (popup) {
-                                                const closeBtn = popup.querySelector(".leaflet-popup-close-button") as HTMLElement;
-                                                if (closeBtn) closeBtn.click();
-                                                else (popup as HTMLElement).style.display = "none";
-                                            }
-                                        }}
-                                        style={{
-                                            position: "absolute", top: "10px", right: "10px", zIndex: 10,
-                                            width: "24px", height: "24px", borderRadius: "50%",
-                                            background: "rgba(8,12,10,0.6)", border: "1px solid #1E2E22",
-                                            display: "flex", alignItems: "center", justifyContent: "center",
-                                            cursor: "pointer", backdropFilter: "blur(4px)",
-                                            transition: "all 0.15s ease",
-                                        }}
-                                        onMouseOver={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(30,46,34,0.8)"; }}
-                                        onMouseOut={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(8,12,10,0.6)"; }}
-                                    >
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                    </button>
-
                                     {/* ── Header ── */}
                                     <div style={{
                                         padding: "14px 16px 12px",
                                         borderBottom: "1px solid #1E2E22",
                                         display: "flex", alignItems: "center", justifyContent: "space-between",
-                                        paddingRight: "42px",
                                     }}>
                                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                             <div style={{
