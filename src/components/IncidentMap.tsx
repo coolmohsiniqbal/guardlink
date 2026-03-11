@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
-import { motion, MotionValue, useTransform } from "framer-motion";
+import { motion, MotionValue, useTransform, useMotionValueEvent } from "framer-motion";
 
 import "leaflet/dist/leaflet.css";
 
@@ -22,21 +22,22 @@ function MapController() {
     return null;
 }
 
-/* ── Component to auto-open all popups once map is ready ── */
-function AutoOpenPopups({ markerRefs }: { markerRefs: React.MutableRefObject<(L.Marker | null)[]> }) {
+/* ── Auto-open all popups, retriggerable ── */
+function AutoOpenPopups({ markerRefs, trigger }: { markerRefs: React.MutableRefObject<(L.Marker | null)[]>; trigger: number }) {
     const map = useMap();
     useEffect(() => {
+        if (trigger === 0) return;
         const timer = setTimeout(() => {
             markerRefs.current.forEach((m) => {
                 if (m) m.openPopup();
             });
-        }, 600);
+        }, 300);
         return () => clearTimeout(timer);
-    }, [map, markerRefs]);
+    }, [map, markerRefs, trigger]);
     return null;
 }
 
-/* ── Alert data — incidents only, NATO callsigns, spread across London ── */
+/* ── Alert data — incidents only, NATO callsigns, well-spread ── */
 const ALERTS = [
     {
         id: 1,
@@ -47,6 +48,7 @@ const ALERTS = [
         severity: "Medium",
         officer: "TANGO-47",
         desc: "Unauthorised individual breached restricted perimeter near loading bay.",
+        image: null,
     },
     {
         id: 2,
@@ -57,6 +59,7 @@ const ALERTS = [
         severity: "High",
         officer: "BRAVO-12",
         desc: "Grab-and-run reported by store staff. Suspect heading east.",
+        image: null,
     },
     {
         id: 3,
@@ -67,6 +70,7 @@ const ALERTS = [
         severity: "Critical",
         officer: "SIERRA-91",
         desc: "Smoke detected in ventilation shaft B. Fire brigade en route.",
+        image: "https://images.unsplash.com/photo-1486551937199-baf066858de7?w=400&h=160&fit=crop&crop=center&q=80",
     },
     {
         id: 4,
@@ -77,6 +81,7 @@ const ALERTS = [
         severity: "Medium",
         officer: "FOXTROT-33",
         desc: "Shoplifting incident reported. Suspect detained by security.",
+        image: null,
     },
 ];
 
@@ -113,11 +118,8 @@ const createMarker = (type: keyof typeof CFG) => {
         className: "incident-marker-airbnb",
         html: `
       <div style="position:relative;width:${size}px;height:${size}px;cursor:pointer">
-        <!-- Pulse ring 1 -->
         <div style="position:absolute;top:${center - 24}px;left:${center - 24}px;width:48px;height:48px;border-radius:50%;border:1.5px solid ${t.c};opacity:0.3;animation:incident-ping 2.5s cubic-bezier(0,0,.2,1) infinite"></div>
-        <!-- Pulse ring 2 -->
         <div style="position:absolute;top:${center - 24}px;left:${center - 24}px;width:48px;height:48px;border-radius:50%;border:1px solid ${t.c};opacity:0.15;animation:incident-ping 2.5s cubic-bezier(0,0,.2,1) infinite;animation-delay:0.8s"></div>
-        <!-- Icon disc -->
         <div style="position:absolute;top:${center - iconR}px;left:${center - iconR}px;width:${iconR * 2}px;height:${iconR * 2}px;border-radius:50%;background:${t.dim};border:1.5px solid ${t.bdr};backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px ${t.dim},0 4px 12px rgba(0,0,0,0.5);z-index:2">
           ${t.ico}
         </div>
@@ -130,12 +132,22 @@ const createMarker = (type: keyof typeof CFG) => {
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [isClient, setIsClient] = useState(false);
+    const [openTrigger, setOpenTrigger] = useState(0);
+    const hasOpened = useRef(false);
     const markerRefs = useRef<(L.Marker | null)[]>([]);
     useEffect(() => { setIsClient(true); }, []);
 
     const mapCenter: [number, number] = [51.5148, -0.1400];
     const mapOpacity = useTransform(scrollYProgress, [0.40, 0.417, 0.55], [0, 0, 1]);
     const mapY = useTransform(scrollYProgress, [0.40, 0.417, 0.55], [80, 80, 0]);
+
+    /* Open popups once map is fully scrolled into view (scroll > 0.54) */
+    useMotionValueEvent(scrollYProgress, "change", useCallback((v: number) => {
+        if (v > 0.54 && !hasOpened.current) {
+            hasOpened.current = true;
+            setOpenTrigger((p) => p + 1);
+        }
+    }, []));
 
     if (!isClient) return null;
 
@@ -144,7 +156,7 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
             <MapContainer center={mapCenter} zoom={15} scrollWheelZoom={false} className="w-full h-full" zoomControl={false}>
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                 <MapController />
-                <AutoOpenPopups markerRefs={markerRefs} />
+                <AutoOpenPopups markerRefs={markerRefs} trigger={openTrigger} />
 
                 {ALERTS.map((a, idx) => {
                     const t = CFG[a.type];
@@ -157,7 +169,7 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                             icon={createMarker(a.type)}
                             ref={(el) => { markerRefs.current[idx] = el as L.Marker | null; }}
                         >
-                            <Popup className="incident-popup-airbnb" closeButton={false} closeOnClick={false} autoClose={false} maxWidth={280} minWidth={260}>
+                            <Popup className="incident-popup-airbnb" closeButton={false} closeOnClick={false} autoClose={false} maxWidth={300} minWidth={260}>
                                 <div style={{
                                     background: "linear-gradient(135deg, #162018, #0F1510)",
                                     border: `1px solid ${t.bdr}`,
@@ -168,6 +180,57 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                     minWidth: "240px",
                                     position: "relative",
                                 }}>
+                                    {/* ── Image (only for incidents with image) ── */}
+                                    {a.image && (
+                                        <div style={{
+                                            width: "100%",
+                                            height: "120px",
+                                            overflow: "hidden",
+                                            position: "relative",
+                                        }}>
+                                            <img
+                                                src={a.image}
+                                                alt={`${a.type} incident`}
+                                                style={{
+                                                    width: "100%",
+                                                    height: "100%",
+                                                    objectFit: "cover",
+                                                    display: "block",
+                                                }}
+                                            />
+                                            {/* Dark gradient overlay on image */}
+                                            <div style={{
+                                                position: "absolute",
+                                                bottom: 0,
+                                                left: 0,
+                                                right: 0,
+                                                height: "50%",
+                                                background: "linear-gradient(to top, #162018, transparent)",
+                                            }} />
+                                            {/* LIVE badge on image */}
+                                            <div style={{
+                                                position: "absolute",
+                                                top: "8px",
+                                                left: "8px",
+                                                padding: "2px 8px",
+                                                borderRadius: "4px",
+                                                background: "rgba(239,68,68,0.85)",
+                                                backdropFilter: "blur(4px)",
+                                                fontSize: "9px",
+                                                fontWeight: 800,
+                                                color: "#fff",
+                                                textTransform: "uppercase",
+                                                letterSpacing: "0.1em",
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: "4px",
+                                            }}>
+                                                <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#fff", animation: "pulse-dot 1.5s ease-in-out infinite" }} />
+                                                LIVE
+                                            </div>
+                                        </div>
+                                    )}
+
                                     {/* ── Header ── */}
                                     <div style={{
                                         padding: "14px 16px 12px",
