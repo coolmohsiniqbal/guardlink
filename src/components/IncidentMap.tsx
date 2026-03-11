@@ -22,77 +22,78 @@ function MapController() {
     return null;
 }
 
-/* ── Open popups one at a time based on index ── */
+/* ── Open popups one at a time ── */
 function StaggeredPopups({
     markerRefs,
-    visibleCount,
+    popupCount,
 }: {
     markerRefs: React.MutableRefObject<(L.Marker | null)[]>;
-    visibleCount: number;
+    popupCount: number;
 }) {
     const map = useMap();
     const prevCount = useRef(0);
 
     useEffect(() => {
-        if (visibleCount > prevCount.current) {
-            /* Open the newly visible popup */
-            const idx = visibleCount - 1;
+        if (popupCount > prevCount.current) {
+            const idx = popupCount - 1;
             const m = markerRefs.current[idx];
-            if (m) {
-                setTimeout(() => m.openPopup(), 150);
-            }
-            prevCount.current = visibleCount;
+            if (m) setTimeout(() => m.openPopup(), 100);
+            prevCount.current = popupCount;
         }
-    }, [visibleCount, map, markerRefs]);
+    }, [popupCount, map, markerRefs]);
 
     return null;
 }
 
-/* ── Alert data — positioned to keep popovers inside viewport ── */
+/* ── Alert data — well-spread positions ── */
 const ALERTS = [
     {
         id: 1,
         type: "Trespass" as const,
-        pos: [51.5162, -0.1470] as [number, number],
+        pos: [51.5175, -0.1520] as [number, number],
         location: "Selfridges Entrance",
         time: "2 min ago",
         severity: "Medium",
         officer: "TANGO-47",
         desc: "Unauthorised individual breached restricted perimeter near loading bay.",
         image: null,
+        popupDirection: "above" as const,
     },
     {
         id: 2,
         type: "Theft" as const,
-        pos: [51.5130, -0.1390] as [number, number],
+        pos: [51.5115, -0.1350] as [number, number],
         location: "John Lewis — Floor 2",
         time: "8 min ago",
         severity: "High",
         officer: "BRAVO-12",
         desc: "Grab-and-run reported by store staff. Suspect heading east.",
         image: null,
+        popupDirection: "above" as const,
     },
     {
         id: 3,
         type: "Fire" as const,
-        pos: [51.5155, -0.1340] as [number, number],
+        pos: [51.5175, -0.1330] as [number, number],
         location: "Oxford Circus Station",
         time: "14 min ago",
         severity: "Critical",
         officer: "SIERRA-91",
         desc: "Smoke detected in ventilation shaft B. Fire brigade en route.",
         image: "https://images.unsplash.com/photo-1486551937199-baf066858de7?w=400&h=160&fit=crop&crop=center&q=80",
+        popupDirection: "below" as const,
     },
     {
         id: 4,
         type: "Theft" as const,
-        pos: [51.5118, -0.1480] as [number, number],
+        pos: [51.5115, -0.1510] as [number, number],
         location: "Primark — Ground Floor",
         time: "22 min ago",
         severity: "Medium",
         officer: "FOXTROT-33",
         desc: "Shoplifting incident reported. Suspect detained by security.",
         image: null,
+        popupDirection: "above" as const,
     },
 ];
 
@@ -118,8 +119,8 @@ const SEV: Record<string, { bg: string; txt: string }> = {
     Critical: { bg: "rgba(239,68,68,0.25)", txt: "#EF4444" },
 };
 
-/* ── Clean icon-only marker with centered pulse ── */
-const createMarker = (type: keyof typeof CFG) => {
+/* ── Icon-only marker with centered pulse ── */
+const createMarker = (type: keyof typeof CFG, direction: "above" | "below") => {
     const t = CFG[type];
     const size = 52;
     const iconR = 18;
@@ -137,30 +138,38 @@ const createMarker = (type: keyof typeof CFG) => {
       </div>`,
         iconSize: [size, size],
         iconAnchor: [center, center],
-        popupAnchor: [0, -(center + 4)],
+        popupAnchor: direction === "below" ? [0, center + 8] : [0, -(center + 4)],
     });
 };
 
-/* ── Scroll thresholds for each incident (staggered reveal) ── */
-const SCROLL_THRESHOLDS = [0.52, 0.56, 0.60, 0.64];
+/*
+ * SCROLL TIMELINE:
+ * 0.40–0.50  → Map fades in
+ * 0.50       → All 4 icons appear with pulse (no popovers yet)
+ * 0.56       → 1st popover opens (Trespass)
+ * 0.60       → 2nd popover opens (Theft — John Lewis)
+ * 0.64       → 3rd popover opens (Fire — with image, opens BELOW)
+ * 0.68       → 4th popover opens (Theft — Primark)
+ */
+const POPUP_THRESHOLDS = [0.56, 0.60, 0.64, 0.68];
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [isClient, setIsClient] = useState(false);
-    const [visibleCount, setVisibleCount] = useState(0);
+    const [popupCount, setPopupCount] = useState(0);
     const markerRefs = useRef<(L.Marker | null)[]>([]);
     useEffect(() => { setIsClient(true); }, []);
 
-    const mapCenter: [number, number] = [51.5142, -0.1410];
-    const mapOpacity = useTransform(scrollYProgress, [0.40, 0.417, 0.50], [0, 0, 1]);
-    const mapY = useTransform(scrollYProgress, [0.40, 0.417, 0.50], [80, 80, 0]);
+    const mapCenter: [number, number] = [51.5145, -0.1430];
+    const mapOpacity = useTransform(scrollYProgress, [0.40, 0.417, 0.48], [0, 0, 1]);
+    const mapY = useTransform(scrollYProgress, [0.40, 0.417, 0.48], [80, 80, 0]);
 
-    /* Reveal incidents one by one as user scrolls */
+    /* Phase 2: open popovers one by one */
     useMotionValueEvent(scrollYProgress, "change", useCallback((v: number) => {
         let count = 0;
-        for (let i = 0; i < SCROLL_THRESHOLDS.length; i++) {
-            if (v >= SCROLL_THRESHOLDS[i]) count = i + 1;
+        for (let i = 0; i < POPUP_THRESHOLDS.length; i++) {
+            if (v >= POPUP_THRESHOLDS[i]) count = i + 1;
         }
-        setVisibleCount((prev) => Math.max(prev, count));
+        setPopupCount((prev) => Math.max(prev, count));
     }, []));
 
     if (!isClient) return null;
@@ -170,22 +179,27 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
             <MapContainer center={mapCenter} zoom={15} scrollWheelZoom={false} className="w-full h-full" zoomControl={false}>
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                 <MapController />
-                <StaggeredPopups markerRefs={markerRefs} visibleCount={visibleCount} />
+                <StaggeredPopups markerRefs={markerRefs} popupCount={popupCount} />
 
                 {ALERTS.map((a, idx) => {
                     const t = CFG[a.type];
                     const s = SEV[a.severity] || SEV.Medium;
-                    const isVisible = idx < visibleCount;
 
                     return (
                         <Marker
                             key={a.id}
                             position={a.pos}
-                            icon={createMarker(a.type)}
+                            icon={createMarker(a.type, a.popupDirection)}
                             ref={(el) => { markerRefs.current[idx] = el as L.Marker | null; }}
-                            opacity={isVisible ? 1 : 0}
                         >
-                            <Popup className="incident-popup-airbnb" closeButton={false} closeOnClick={false} autoClose={false} maxWidth={300} minWidth={260}>
+                            <Popup
+                                className={`incident-popup-airbnb ${a.popupDirection === "below" ? "popup-below" : ""}`}
+                                closeButton={false}
+                                closeOnClick={false}
+                                autoClose={false}
+                                maxWidth={300}
+                                minWidth={260}
+                            >
                                 <div style={{
                                     background: "linear-gradient(135deg, #162018, #0F1510)",
                                     border: `1px solid ${t.bdr}`,
@@ -196,6 +210,26 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                     minWidth: "240px",
                                     position: "relative",
                                 }}>
+                                    {/* ── Close button ── */}
+                                    <button
+                                        onClick={(e) => {
+                                            const popup = (e.currentTarget as HTMLElement).closest(".leaflet-popup");
+                                            if (popup) (popup as HTMLElement).style.display = "none";
+                                        }}
+                                        style={{
+                                            position: "absolute", top: a.image ? "128px" : "10px", right: "10px", zIndex: 10,
+                                            width: "24px", height: "24px", borderRadius: "50%",
+                                            background: "rgba(8,12,10,0.6)", border: "1px solid #1E2E22",
+                                            display: "flex", alignItems: "center", justifyContent: "center",
+                                            cursor: "pointer", backdropFilter: "blur(4px)",
+                                            transition: "all 0.15s ease",
+                                        }}
+                                        onMouseOver={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(30,46,34,0.8)"; }}
+                                        onMouseOut={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(8,12,10,0.6)"; }}
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                    </button>
+
                                     {/* ── Image (only for incidents with image) ── */}
                                     {a.image && (
                                         <div style={{
@@ -247,6 +281,7 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                         padding: "14px 16px 12px",
                                         borderBottom: "1px solid #1E2E22",
                                         display: "flex", alignItems: "center", justifyContent: "space-between",
+                                        paddingRight: "42px",
                                     }}>
                                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                             <div style={{

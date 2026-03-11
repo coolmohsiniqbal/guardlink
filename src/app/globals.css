@@ -208,6 +208,12 @@ body {
   margin-bottom: 8px !important;
 }
 
+/* Fire popup opens below the icon */
+.popup-below.leaflet-popup {
+  margin-bottom: 0 !important;
+  margin-top: 8px !important;
+}
+
 .incident-popup-airbnb .leaflet-popup-content-wrapper {
   background: transparent !important;
   border: none !important;
