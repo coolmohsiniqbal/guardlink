@@ -22,27 +22,38 @@ function MapController() {
     return null;
 }
 
-/* ── Auto-open all popups, retriggerable ── */
-function AutoOpenPopups({ markerRefs, trigger }: { markerRefs: React.MutableRefObject<(L.Marker | null)[]>; trigger: number }) {
+/* ── Open popups one at a time based on index ── */
+function StaggeredPopups({
+    markerRefs,
+    visibleCount,
+}: {
+    markerRefs: React.MutableRefObject<(L.Marker | null)[]>;
+    visibleCount: number;
+}) {
     const map = useMap();
+    const prevCount = useRef(0);
+
     useEffect(() => {
-        if (trigger === 0) return;
-        const timer = setTimeout(() => {
-            markerRefs.current.forEach((m) => {
-                if (m) m.openPopup();
-            });
-        }, 300);
-        return () => clearTimeout(timer);
-    }, [map, markerRefs, trigger]);
+        if (visibleCount > prevCount.current) {
+            /* Open the newly visible popup */
+            const idx = visibleCount - 1;
+            const m = markerRefs.current[idx];
+            if (m) {
+                setTimeout(() => m.openPopup(), 150);
+            }
+            prevCount.current = visibleCount;
+        }
+    }, [visibleCount, map, markerRefs]);
+
     return null;
 }
 
-/* ── Alert data — incidents only, NATO callsigns, well-spread ── */
+/* ── Alert data — positioned to keep popovers inside viewport ── */
 const ALERTS = [
     {
         id: 1,
         type: "Trespass" as const,
-        pos: [51.5168, -0.1530] as [number, number],
+        pos: [51.5162, -0.1470] as [number, number],
         location: "Selfridges Entrance",
         time: "2 min ago",
         severity: "Medium",
@@ -53,7 +64,7 @@ const ALERTS = [
     {
         id: 2,
         type: "Theft" as const,
-        pos: [51.5128, -0.1370] as [number, number],
+        pos: [51.5130, -0.1390] as [number, number],
         location: "John Lewis — Floor 2",
         time: "8 min ago",
         severity: "High",
@@ -64,7 +75,7 @@ const ALERTS = [
     {
         id: 3,
         type: "Fire" as const,
-        pos: [51.5180, -0.1280] as [number, number],
+        pos: [51.5155, -0.1340] as [number, number],
         location: "Oxford Circus Station",
         time: "14 min ago",
         severity: "Critical",
@@ -75,7 +86,7 @@ const ALERTS = [
     {
         id: 4,
         type: "Theft" as const,
-        pos: [51.5112, -0.1480] as [number, number],
+        pos: [51.5118, -0.1480] as [number, number],
         location: "Primark — Ground Floor",
         time: "22 min ago",
         severity: "Medium",
@@ -130,23 +141,26 @@ const createMarker = (type: keyof typeof CFG) => {
     });
 };
 
+/* ── Scroll thresholds for each incident (staggered reveal) ── */
+const SCROLL_THRESHOLDS = [0.52, 0.56, 0.60, 0.64];
+
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [isClient, setIsClient] = useState(false);
-    const [openTrigger, setOpenTrigger] = useState(0);
-    const hasOpened = useRef(false);
+    const [visibleCount, setVisibleCount] = useState(0);
     const markerRefs = useRef<(L.Marker | null)[]>([]);
     useEffect(() => { setIsClient(true); }, []);
 
-    const mapCenter: [number, number] = [51.5148, -0.1400];
-    const mapOpacity = useTransform(scrollYProgress, [0.40, 0.417, 0.55], [0, 0, 1]);
-    const mapY = useTransform(scrollYProgress, [0.40, 0.417, 0.55], [80, 80, 0]);
+    const mapCenter: [number, number] = [51.5142, -0.1410];
+    const mapOpacity = useTransform(scrollYProgress, [0.40, 0.417, 0.50], [0, 0, 1]);
+    const mapY = useTransform(scrollYProgress, [0.40, 0.417, 0.50], [80, 80, 0]);
 
-    /* Open popups once map is fully scrolled into view (scroll > 0.54) */
+    /* Reveal incidents one by one as user scrolls */
     useMotionValueEvent(scrollYProgress, "change", useCallback((v: number) => {
-        if (v > 0.54 && !hasOpened.current) {
-            hasOpened.current = true;
-            setOpenTrigger((p) => p + 1);
+        let count = 0;
+        for (let i = 0; i < SCROLL_THRESHOLDS.length; i++) {
+            if (v >= SCROLL_THRESHOLDS[i]) count = i + 1;
         }
+        setVisibleCount((prev) => Math.max(prev, count));
     }, []));
 
     if (!isClient) return null;
@@ -156,11 +170,12 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
             <MapContainer center={mapCenter} zoom={15} scrollWheelZoom={false} className="w-full h-full" zoomControl={false}>
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                 <MapController />
-                <AutoOpenPopups markerRefs={markerRefs} trigger={openTrigger} />
+                <StaggeredPopups markerRefs={markerRefs} visibleCount={visibleCount} />
 
                 {ALERTS.map((a, idx) => {
                     const t = CFG[a.type];
                     const s = SEV[a.severity] || SEV.Medium;
+                    const isVisible = idx < visibleCount;
 
                     return (
                         <Marker
@@ -168,6 +183,7 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                             position={a.pos}
                             icon={createMarker(a.type)}
                             ref={(el) => { markerRefs.current[idx] = el as L.Marker | null; }}
+                            opacity={isVisible ? 1 : 0}
                         >
                             <Popup className="incident-popup-airbnb" closeButton={false} closeOnClick={false} autoClose={false} maxWidth={300} minWidth={260}>
                                 <div style={{
@@ -198,20 +214,15 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                                     display: "block",
                                                 }}
                                             />
-                                            {/* Dark gradient overlay on image */}
                                             <div style={{
                                                 position: "absolute",
-                                                bottom: 0,
-                                                left: 0,
-                                                right: 0,
+                                                bottom: 0, left: 0, right: 0,
                                                 height: "50%",
                                                 background: "linear-gradient(to top, #162018, transparent)",
                                             }} />
-                                            {/* LIVE badge on image */}
                                             <div style={{
                                                 position: "absolute",
-                                                top: "8px",
-                                                left: "8px",
+                                                top: "8px", left: "8px",
                                                 padding: "2px 8px",
                                                 borderRadius: "4px",
                                                 background: "rgba(239,68,68,0.85)",
