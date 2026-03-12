@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useMemo } from "react";
 import {
     motion,
     useScroll,
@@ -8,6 +8,43 @@ import {
     useMotionValueEvent,
 } from "framer-motion";
 import { Eye, Bell, Shield, CheckCircle, type LucideIcon } from "lucide-react";
+
+/* ══════════════════════════════════════════════════════════
+   COLOUR SYSTEM
+   ══════════════════════════════════════════════════════════ */
+interface StepColour {
+    accent: string;
+    glow: string;
+    tint: string;
+    iconBg: string;
+}
+
+const COLOURS: StepColour[] = [
+    {
+        accent: "#DC2626",
+        glow: "rgba(220,38,38,0.08)",
+        tint: "rgba(220,38,38,0.15)",
+        iconBg: "rgba(220,38,38,0.12)",
+    },
+    {
+        accent: "#D97706",
+        glow: "rgba(217,119,6,0.08)",
+        tint: "rgba(217,119,6,0.15)",
+        iconBg: "rgba(217,119,6,0.12)",
+    },
+    {
+        accent: "#1D4ED8",
+        glow: "rgba(29,78,216,0.08)",
+        tint: "rgba(29,78,216,0.15)",
+        iconBg: "rgba(29,78,216,0.12)",
+    },
+    {
+        accent: "#22C55E",
+        glow: "rgba(34,197,94,0.08)",
+        tint: "rgba(34,197,94,0.15)",
+        iconBg: "rgba(34,197,94,0.12)",
+    },
+];
 
 /* ══════════════════════════════════════════════════════════
    DATA
@@ -62,7 +99,7 @@ const STEPS: Step[] = [
 const TOTAL = STEPS.length;
 
 /* ══════════════════════════════════════════════════════════
-   MOBILE STEP — vertical stack, fade in on scroll
+   MOBILE STEP
    ══════════════════════════════════════════════════════════ */
 function MobileStep({ step, index }: { step: Step; index: number }) {
     const ref = useRef<HTMLDivElement>(null);
@@ -73,15 +110,25 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
     const opacity = useTransform(scrollYProgress, [0, 1], [0, 1]);
     const y = useTransform(scrollYProgress, [0, 1], [40, 0]);
     const Icon = step.icon;
+    const c = COLOURS[index];
 
     return (
         <motion.div ref={ref} style={{ opacity, y }} className="mb-16 last:mb-0">
             {/* Image */}
-            <div className="relative w-full h-[50vh] overflow-hidden">
+            <div className="relative w-full h-[50vh] overflow-hidden mx-4 rounded-xl" style={{ width: "calc(100% - 2rem)" }}>
                 <img
                     src={step.image}
                     alt={step.heading}
                     className="w-full h-full object-cover"
+                />
+                {/* Colour tint */}
+                <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                        background: c.tint,
+                        mixBlendMode: "color-dodge",
+                        opacity: 0.6,
+                    }}
                 />
                 <div
                     className="absolute inset-0 pointer-events-none"
@@ -98,7 +145,7 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
                     className="block mb-3 text-[11px] font-bold tracking-[0.14em] uppercase"
                     style={{
                         fontFamily: "JetBrains Mono, monospace",
-                        color: "#22C55E",
+                        color: c.accent,
                     }}
                 >
                     STEP {step.num} / 0{TOTAL}
@@ -106,11 +153,10 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
                 <div
                     className="w-9 h-9 rounded-lg flex items-center justify-center mb-4"
                     style={{
-                        background: "#162018",
-                        border: "1px solid rgba(34,197,94,0.2)",
+                        background: c.iconBg,
                     }}
                 >
-                    <Icon size={20} style={{ color: "#22C55E" }} />
+                    <Icon size={20} style={{ color: c.accent }} />
                 </div>
                 <h3
                     className="text-2xl font-extrabold mb-3"
@@ -142,9 +188,8 @@ export default function HowItWorksTimeline() {
         offset: ["start start", "end end"],
     });
 
-    /* Map overall scroll → active step + per-step progress */
+    /* Map overall scroll to active step + per-step progress */
     useMotionValueEvent(scrollYProgress, "change", (v) => {
-        /* Reserve first 10% and last 5% of scroll for entry/exit */
         const adjusted = Math.max(0, Math.min(1, (v - 0.08) / 0.84));
         const raw = adjusted * TOTAL;
         const idx = Math.min(TOTAL - 1, Math.floor(raw));
@@ -153,20 +198,11 @@ export default function HowItWorksTimeline() {
         setStepProgress(Math.min(1, progress));
     });
 
-    /* Motion values for left content — lead (shifts slightly earlier) */
-    const contentLeadProgress = useTransform(scrollYProgress, (v) => {
-        const adjusted = Math.max(0, Math.min(1, (v - 0.06) / 0.84));
-        return adjusted * TOTAL;
-    });
-
-    /* Motion values for right image — lag (shifts slightly later) */
-    const imagelagProgress = useTransform(scrollYProgress, (v) => {
-        const adjusted = Math.max(0, Math.min(1, (v - 0.10) / 0.84));
-        return adjusted * TOTAL;
-    });
-
-    /* Overall green line progress (0 → 1 across full section) */
+    /* Line progress */
     const lineProgress = useTransform(scrollYProgress, [0.08, 0.92], [0, 1]);
+
+    /* Current step colours */
+    const c = COLOURS[activeIndex];
 
     return (
         <section
@@ -189,14 +225,14 @@ export default function HowItWorksTimeline() {
                 </p>
             </div>
 
-            {/* ── MOBILE layout (< md) ── */}
+            {/* ── MOBILE layout ── */}
             <div className="md:hidden px-0 pb-24">
                 {STEPS.map((step, i) => (
                     <MobileStep key={i} step={step} index={i} />
                 ))}
             </div>
 
-            {/* ── DESKTOP parallax scroll (≥ md) ── */}
+            {/* ── DESKTOP parallax scroll ── */}
             <div
                 ref={sectionRef}
                 className="hidden md:block relative"
@@ -205,42 +241,68 @@ export default function HowItWorksTimeline() {
                 <div className="sticky top-0 h-screen w-full flex">
                     {/* ════════ LEFT COLUMN ════════ */}
                     <div
-                        className="w-1/2 h-full flex items-center relative"
+                        className="w-1/2 h-full flex items-center relative overflow-hidden transition-all duration-[600ms] ease-in-out"
                         style={{ background: "#080C0A" }}
                     >
+                        {/* Background glow — radial gradient per step */}
+                        <div
+                            className="absolute inset-0 pointer-events-none transition-all duration-[600ms] ease-in-out"
+                            style={{
+                                background: `radial-gradient(ellipse at bottom left, ${c.glow} 0%, transparent 70%)`,
+                            }}
+                        />
+
                         {/* Vertical connector line (background track) */}
                         <div
                             className="absolute left-12 top-[15%] bottom-[15%] w-px"
                             style={{ background: "#1E2E22" }}
                         />
-                        {/* Green progress fill */}
+                        {/* Coloured progress fill */}
                         <motion.div
-                            className="absolute left-12 top-[15%] w-px origin-top"
+                            className="absolute left-12 top-[15%] w-px origin-top transition-colors duration-[600ms] ease-in-out"
                             style={{
-                                background: "#22C55E",
+                                background: c.accent,
                                 height: "70%",
                                 scaleY: lineProgress,
-                                boxShadow: "0 0 6px rgba(34,197,94,0.3)",
+                                boxShadow: `0 0 6px ${c.glow}`,
                             }}
                         />
 
-                        {/* Step dots on the line */}
+                        {/* Step dots */}
                         {STEPS.map((_, i) => {
                             const dotTop = 15 + (70 / (TOTAL - 1)) * i;
                             const isActive = i <= activeIndex;
+                            const isCurrent = i === activeIndex;
+                            const dotColour = COLOURS[i].accent;
+
                             return (
                                 <div
                                     key={i}
-                                    className="absolute left-12 -translate-x-1/2 w-3 h-3 rounded-full border-2 transition-all duration-500 z-10"
-                                    style={{
-                                        top: `${dotTop}%`,
-                                        background: isActive ? "#22C55E" : "#080C0A",
-                                        borderColor: isActive ? "#22C55E" : "#1E2E22",
-                                        boxShadow: isActive
-                                            ? "0 0 10px rgba(34,197,94,0.4)"
-                                            : "none",
-                                    }}
-                                />
+                                    className="absolute left-12 -translate-x-1/2 z-10"
+                                    style={{ top: `${dotTop}%` }}
+                                >
+                                    {/* Pulse ring for active dot */}
+                                    {isCurrent && (
+                                        <div
+                                            className="absolute -inset-2 rounded-full animate-ping"
+                                            style={{
+                                                background: dotColour,
+                                                opacity: 0.2,
+                                                animationDuration: "2s",
+                                            }}
+                                        />
+                                    )}
+                                    <div
+                                        className="w-3 h-3 rounded-full border-2 transition-all duration-[600ms] ease-in-out relative"
+                                        style={{
+                                            background: isActive ? dotColour : "#080C0A",
+                                            borderColor: isActive ? dotColour : "#1E2E22",
+                                            boxShadow: isCurrent
+                                                ? `0 0 12px ${dotColour}40`
+                                                : "none",
+                                        }}
+                                    />
+                                </div>
                             );
                         })}
 
@@ -249,11 +311,12 @@ export default function HowItWorksTimeline() {
                             {STEPS.map((step, i) => {
                                 const Icon = step.icon;
                                 const isActive = i === activeIndex;
+                                const sc = COLOURS[i];
 
                                 return (
                                     <div
                                         key={i}
-                                        className="absolute inset-0 flex items-center pl-24 pr-8 transition-all duration-500"
+                                        className="absolute inset-0 flex items-center pl-24 pr-8 transition-all duration-[600ms] ease-in-out"
                                         style={{
                                             opacity: isActive ? 1 : 0,
                                             transform: isActive
@@ -271,7 +334,7 @@ export default function HowItWorksTimeline() {
                                                 style={{
                                                     fontFamily:
                                                         "JetBrains Mono, monospace",
-                                                    color: "#22C55E",
+                                                    color: sc.accent,
                                                 }}
                                             >
                                                 STEP {step.num} / 0{TOTAL}
@@ -279,15 +342,14 @@ export default function HowItWorksTimeline() {
 
                                             {/* Icon */}
                                             <div
-                                                className="w-10 h-10 rounded-lg flex items-center justify-center mb-5"
+                                                className="w-10 h-10 rounded-lg flex items-center justify-center mb-5 transition-all duration-[600ms] ease-in-out"
                                                 style={{
-                                                    background: "#162018",
-                                                    border: "1px solid rgba(34,197,94,0.2)",
+                                                    background: sc.iconBg,
                                                 }}
                                             >
                                                 <Icon
                                                     size={20}
-                                                    style={{ color: "#22C55E" }}
+                                                    style={{ color: sc.accent }}
                                                 />
                                             </div>
 
@@ -324,9 +386,8 @@ export default function HowItWorksTimeline() {
                                                             : i < activeIndex
                                                                 ? "100%"
                                                                 : "0%",
-                                                        background: "#22C55E",
-                                                        boxShadow:
-                                                            "0 0 8px rgba(34,197,94,0.3)",
+                                                        background: sc.accent,
+                                                        boxShadow: `0 0 8px ${sc.accent}40`,
                                                     }}
                                                 />
                                             </div>
@@ -337,65 +398,81 @@ export default function HowItWorksTimeline() {
                         </div>
                     </div>
 
-                    {/* ════════ RIGHT COLUMN — full bleed image ════════ */}
+                    {/* ════════ RIGHT COLUMN — padded rounded image ════════ */}
                     <div
-                        className="w-1/2 h-full relative overflow-hidden"
+                        className="w-1/2 h-full relative flex items-center justify-center"
                         style={{ background: "#080C0A" }}
                     >
-                        {/* Image layers — crossfade + slide */}
-                        {STEPS.map((step, i) => {
-                            const isActive = i === activeIndex;
-                            const isPast = i < activeIndex;
-
-                            return (
-                                <div
-                                    key={i}
-                                    className="absolute inset-0 transition-all duration-[600ms] ease-out"
-                                    style={{
-                                        opacity: isActive ? 1 : 0,
-                                        transform: isActive
-                                            ? "translateY(0)"
-                                            : isPast
-                                                ? "translateY(-8%)"
-                                                : "translateY(8%)",
-                                        zIndex: isActive ? 2 : 1,
-                                    }}
-                                >
-                                    <img
-                                        src={step.image}
-                                        alt={step.heading}
-                                        className="w-full h-full object-cover"
-                                    />
-                                </div>
-                            );
-                        })}
-
-                        {/* Left edge gradient — blends into left column */}
+                        {/* Padded image container */}
                         <div
-                            className="absolute inset-0 pointer-events-none z-10"
-                            style={{
-                                background:
-                                    "linear-gradient(to right, #080C0A 0%, transparent 40%)",
-                            }}
-                        />
+                            className="relative w-full h-[calc(100vh-4rem)] mx-6 rounded-xl overflow-hidden"
+                            style={{ margin: "0 1.5rem" }}
+                        >
+                            {/* Image layers — crossfade + slide */}
+                            {STEPS.map((step, i) => {
+                                const isActive = i === activeIndex;
+                                const isPast = i < activeIndex;
 
-                        {/* Bottom gradient */}
-                        <div
-                            className="absolute inset-0 pointer-events-none z-10"
-                            style={{
-                                background:
-                                    "linear-gradient(to top, #080C0A 0%, transparent 40%)",
-                            }}
-                        />
+                                return (
+                                    <div
+                                        key={i}
+                                        className="absolute inset-0 transition-all duration-[600ms] ease-in-out"
+                                        style={{
+                                            opacity: isActive ? 1 : 0,
+                                            transform: isActive
+                                                ? "translateY(0)"
+                                                : isPast
+                                                    ? "translateY(-8%)"
+                                                    : "translateY(8%)",
+                                            zIndex: isActive ? 2 : 1,
+                                        }}
+                                    >
+                                        <img
+                                            src={step.image}
+                                            alt={step.heading}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </div>
+                                );
+                            })}
 
-                        {/* Top subtle gradient */}
-                        <div
-                            className="absolute inset-0 pointer-events-none z-10"
-                            style={{
-                                background:
-                                    "linear-gradient(to bottom, #080C0A 0%, transparent 20%)",
-                            }}
-                        />
+                            {/* Colour tint overlay — transitions per step */}
+                            <div
+                                className="absolute inset-0 pointer-events-none z-10 transition-all duration-[600ms] ease-in-out"
+                                style={{
+                                    background: c.tint,
+                                    mixBlendMode: "color-dodge",
+                                    opacity: 0.6,
+                                }}
+                            />
+
+                            {/* Left edge gradient */}
+                            <div
+                                className="absolute inset-0 pointer-events-none z-10"
+                                style={{
+                                    background:
+                                        "linear-gradient(to right, #080C0A 0%, transparent 40%)",
+                                }}
+                            />
+
+                            {/* Bottom gradient */}
+                            <div
+                                className="absolute inset-0 pointer-events-none z-10"
+                                style={{
+                                    background:
+                                        "linear-gradient(to top, #080C0A 0%, transparent 40%)",
+                                }}
+                            />
+
+                            {/* Top gradient */}
+                            <div
+                                className="absolute inset-0 pointer-events-none z-10"
+                                style={{
+                                    background:
+                                        "linear-gradient(to bottom, #080C0A 0%, transparent 20%)",
+                                }}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
