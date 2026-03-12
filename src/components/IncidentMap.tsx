@@ -45,53 +45,41 @@ function StaggeredPopups({
     return null;
 }
 
-/* ── Alert data — well-spread positions ── */
+/* ── Alert data — 3 incidents spread across the map ── */
 const ALERTS = [
     {
         id: 1,
-        type: "Trespass" as const,
-        pos: [51.5175, -0.1520] as [number, number],
-        location: "Selfridges Entrance",
+        type: "Fire" as const,
+        pos: [51.5175, -0.1430] as [number, number],
+        location: "Oxford Circus Station",
         time: "2 min ago",
-        severity: "Medium",
-        officer: "TANGO-47",
-        desc: "Unauthorised individual breached restricted perimeter near loading bay.",
-        image: null,
-        popupDirection: "above" as const,
+        severity: "Critical",
+        officer: "SIERRA-91",
+        desc: "Smoke detected in ventilation shaft B. Fire brigade en route. All platforms evacuated.",
+        image: "https://images.unsplash.com/photo-1486551937199-baf066858de7?w=400&h=160&fit=crop&crop=center&q=80",
+        popupDirection: "above" as "above" | "below",
     },
     {
         id: 2,
-        type: "Theft" as const,
-        pos: [51.5115, -0.1350] as [number, number],
-        location: "John Lewis — Floor 2",
-        time: "8 min ago",
-        severity: "High",
+        type: "Armed Person" as const,
+        pos: [51.5120, -0.1520] as [number, number],
+        location: "Regent Street — South",
+        time: "6 min ago",
+        severity: "Critical",
         officer: "BRAVO-12",
-        desc: "Grab-and-run reported by store staff. Suspect heading east.",
+        desc: "Armed individual reported near Piccadilly junction. Armed response unit deployed.",
         image: null,
         popupDirection: "above" as const,
     },
     {
         id: 3,
-        type: "Fire" as const,
-        pos: [51.5175, -0.1330] as [number, number],
-        location: "Oxford Circus Station",
-        time: "14 min ago",
-        severity: "Critical",
-        officer: "SIERRA-91",
-        desc: "Smoke detected in ventilation shaft B. Fire brigade en route.",
-        image: "https://images.unsplash.com/photo-1486551937199-baf066858de7?w=400&h=160&fit=crop&crop=center&q=80",
-        popupDirection: "below" as const,
-    },
-    {
-        id: 4,
-        type: "Theft" as const,
-        pos: [51.5115, -0.1510] as [number, number],
-        location: "Primark — Ground Floor",
-        time: "22 min ago",
-        severity: "Medium",
+        type: "Suspect Vehicle" as const,
+        pos: [51.5120, -0.1340] as [number, number],
+        location: "Great Portland Street",
+        time: "11 min ago",
+        severity: "High",
         officer: "FOXTROT-33",
-        desc: "Shoplifting incident reported. Suspect detained by security.",
+        desc: "Unregistered vehicle circling restricted zone. ANPR flagged — no match on database.",
         image: null,
         popupDirection: "above" as const,
     },
@@ -99,17 +87,17 @@ const ALERTS = [
 
 /* ── Color config per incident type ── */
 const CFG = {
-    "Theft": {
-        c: "#D97706", dim: "rgba(217,119,6,0.12)", bdr: "rgba(217,119,6,0.35)",
-        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
-    },
     "Fire": {
         c: "#EF4444", dim: "rgba(239,68,68,0.12)", bdr: "rgba(239,68,68,0.35)",
         ico: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
     },
-    "Trespass": {
-        c: "#3B82F6", dim: "rgba(59,130,246,0.12)", bdr: "rgba(59,130,246,0.35)",
-        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>`,
+    "Armed Person": {
+        c: "#DC2626", dim: "rgba(220,38,38,0.12)", bdr: "rgba(220,38,38,0.35)",
+        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    },
+    "Suspect Vehicle": {
+        c: "#D97706", dim: "rgba(217,119,6,0.12)", bdr: "rgba(217,119,6,0.35)",
+        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
     },
 } as const;
 
@@ -144,14 +132,13 @@ const createMarker = (type: keyof typeof CFG, direction: "above" | "below") => {
 
 /*
  * SCROLL TIMELINE:
- * 0.40–0.50  → Map fades in
- * 0.50       → All 4 icons appear with pulse (no popovers yet)
- * 0.56       → 1st popover opens (Trespass)
- * 0.60       → 2nd popover opens (Theft — John Lewis)
- * 0.64       → 3rd popover opens (Fire — with image, opens BELOW)
- * 0.68       → 4th popover opens (Theft — Primark)
+ * 0.40–0.48  → Map fades in
+ * 0.48       → All 3 icons appear with pulse (no popovers yet)
+ * 0.56       → 1st popover opens (Fire — with image)
+ * 0.62       → 2nd popover opens (Armed Person)
+ * 0.68       → 3rd popover opens (Suspect Vehicle)
  */
-const POPUP_THRESHOLDS = [0.56, 0.60, 0.64, 0.68];
+const POPUP_THRESHOLDS = [0.56, 0.62, 0.68];
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [mapReady, setMapReady] = useState(false);

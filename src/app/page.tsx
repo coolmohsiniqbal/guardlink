@@ -4,7 +4,6 @@ import React, { useRef } from "react";
 import { useScroll } from "framer-motion";
 
 import Navbar from "@/components/Navbar";
-import FallingPattern from "@/components/ui/falling-pattern";
 import GuardScrollCanvas from "@/components/GuardScrollCanvas";
 import GuardHUD from "@/components/GuardHUD";
 import HowItWorksTimeline from "@/components/HowItWorksTimeline";
@@ -37,16 +36,6 @@ export default function Home() {
       {/* Hero Scroll Sequence — 500vh */}
       <section ref={containerRef} className="h-[500vh] relative">
         <div className="sticky top-0 h-screen w-full overflow-hidden hero-gradient">
-          {/* Falling pattern — atmospheric base layer */}
-          <FallingPattern
-            color="#22C55E"
-            backgroundColor="#080C0A"
-            duration={150}
-            blurIntensity="1em"
-            density={1}
-            className="z-0 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,#080C0A_80%)]"
-          />
-
           <GuardScrollCanvas
             scrollYProgress={scrollYProgress}
             totalFrames={240}
