@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import PhoneMockup from "./PhoneMockup";
 import PhoneMockupAlert from "./PhoneMockupAlert";
-import LaptopMockup from "./LaptopMockup";
+import TabletMockup from "./TabletMockup";
 
 /* ══════════════════════════════════════════════════════════
    COLOUR SYSTEM
@@ -269,6 +269,7 @@ export default function HowItWorksTimeline() {
     const [activeIndex, setActiveIndex] = React.useState(0);
     const [calloutStep, setCalloutStep] = React.useState(0);
     const [calloutStep2, setCalloutStep2] = React.useState(0);
+    const [calloutStep3, setCalloutStep3] = React.useState(0);
     const [hasEntered, setHasEntered] = React.useState(false);
 
     const { scrollYProgress } = useScroll({
@@ -294,6 +295,11 @@ export default function HowItWorksTimeline() {
         if (idx === 1) {
             const stepLocal = raw - Math.floor(raw);
             setCalloutStep2(stepLocal > 0.2 ? 1 : 0);
+        }
+        /* Callout appears partway into step 3 */
+        if (idx === 2) {
+            const stepLocal = raw - Math.floor(raw);
+            setCalloutStep3(stepLocal > 0.2 ? 1 : 0);
         }
     });
 
@@ -463,7 +469,7 @@ export default function HowItWorksTimeline() {
                                 pointerEvents: activeIndex === 2 ? "auto" : "none",
                             }}
                         >
-                            <LaptopMockup />
+                            <TabletMockup calloutStep={calloutStep3} />
                         </div>
 
                         {/* ── Step 4: Image container ── */}
