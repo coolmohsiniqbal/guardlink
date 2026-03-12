@@ -203,25 +203,13 @@ export default function HowItWorksTimeline() {
     /* Current step colours */
     const c = COLOURS[activeIndex];
 
-    /* ── Industry-standard spacing tokens ── */
-    const CONTAINER_MAX = "1280px";      /* max-width for content (standard: 1200–1440px) */
-    const GUTTER = "clamp(24px, 5vw, 80px)";  /* responsive side padding */
-    const COL_GAP = "clamp(32px, 4vw, 64px)"; /* gap between left & right columns */
-
     return (
         <section
             style={{ background: "#080C0A" }}
             className="relative w-screen -ml-[calc((100vw-100%)/2)]"
         >
             {/* ── Intro header ── */}
-            <div
-                className="pt-40 pb-16 text-center"
-                style={{
-                    maxWidth: CONTAINER_MAX,
-                    margin: "0 auto",
-                    padding: `160px ${GUTTER} 64px`,
-                }}
-            >
+            <div className="pt-40 pb-16 px-6 text-center">
                 <h2
                     className="text-4xl md:text-6xl mb-4"
                     style={{
@@ -242,7 +230,7 @@ export default function HowItWorksTimeline() {
             </div>
 
             {/* ── MOBILE layout ── */}
-            <div className="md:hidden pb-24" style={{ padding: `0 ${GUTTER} 96px` }}>
+            <div className="md:hidden px-0 pb-24">
                 {STEPS.map((step, i) => (
                     <MobileStep key={i} step={step} index={i} />
                 ))}
@@ -254,23 +242,11 @@ export default function HowItWorksTimeline() {
                 className="hidden md:block relative"
                 style={{ height: "500vh" }}
             >
-                <div className="sticky top-0 h-screen w-full flex items-center justify-center">
-                    {/* Centred max-width container */}
-                    <div
-                        style={{
-                            width: "100%",
-                            maxWidth: CONTAINER_MAX,
-                            height: "100%",
-                            margin: "0 auto",
-                            padding: `0 ${GUTTER}`,
-                            display: "flex",
-                            gap: COL_GAP,
-                        }}
-                    >
+                <div className="sticky top-0 h-screen w-full flex">
                     {/* ════════ LEFT COLUMN ════════ */}
                     <div
-                        className="h-full flex items-start relative overflow-hidden transition-all duration-[600ms] ease-in-out"
-                        style={{ background: "#080C0A", flex: "1 1 50%" }}
+                        className="w-1/2 h-full flex items-start relative overflow-hidden transition-all duration-[600ms] ease-in-out"
+                        style={{ background: "#080C0A" }}
                     >
                         {/* Background glow */}
                         <div
@@ -281,14 +257,14 @@ export default function HowItWorksTimeline() {
                         />
 
                         {/* Step content — crossfade, top-aligned */}
-                        <div className="relative w-full pt-[clamp(120px,18vh,200px)]">
+                        <div className="relative pl-16 pr-8 w-full pt-[clamp(120px,18vh,200px)]">
                             {STEPS.map((step, i) => {
                                 const isActive = i === activeIndex;
 
                                 return (
                                     <div
                                         key={i}
-                                        className="absolute inset-0 flex items-start pt-[clamp(120px,18vh,200px)] transition-all duration-[600ms] ease-in-out"
+                                        className="absolute inset-0 flex items-start pl-16 pr-8 pt-[clamp(120px,18vh,200px)] transition-all duration-[600ms] ease-in-out"
                                         style={{
                                             opacity: isActive ? 1 : 0,
                                             transform: isActive
@@ -343,20 +319,19 @@ export default function HowItWorksTimeline() {
                         </div>
                     </div>
 
-                    {/* ════════ RIGHT COLUMN ════════ */}
+                    {/* ════════ RIGHT COLUMN — matching padding ════════ */}
                     <div
-                        className="h-full relative flex items-center justify-center"
-                        style={{ background: "#080C0A", flex: "1 1 50%", padding: "40px 0 32px" }}
+                        className="w-1/2 h-full relative flex items-center justify-center pt-[40px] pb-8 pl-6 pr-16"
+                        style={{ background: "#080C0A" }}
                     >
                         {/* ── Step 1: PhoneMockup with callouts ── */}
                         <div
-                            className="absolute inset-0 flex items-center justify-center transition-all duration-[600ms] ease-in-out"
+                            className="absolute inset-0 flex items-center justify-center transition-all duration-[600ms] ease-in-out pt-[40px] pb-8 pl-6 pr-16"
                             style={{
                                 opacity: activeIndex === 0 ? 1 : 0,
                                 transform: activeIndex === 0 ? "translateY(0)" : "translateY(-8%)",
                                 zIndex: activeIndex === 0 ? 3 : 1,
                                 pointerEvents: activeIndex === 0 ? "auto" : "none",
-                                padding: "40px 0 32px",
                             }}
                         >
                             <PhoneMockup calloutStep={calloutStep} />
@@ -364,7 +339,7 @@ export default function HowItWorksTimeline() {
 
                         {/* ── Steps 2–4: Image container ── */}
                         <div
-                            className="relative w-full h-[calc(100vh-12rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
+                            className="relative w-full h-[calc(100vh-16rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
                             style={{
                                 boxShadow: `0 0 40px ${c.glow}, 0 8px 32px rgba(0,0,0,0.4)`,
                                 opacity: activeIndex > 0 ? 1 : 0,
@@ -436,7 +411,6 @@ export default function HowItWorksTimeline() {
                                 }}
                             />
                         </div>
-                    </div>
                     </div>
                 </div>
             </div>
