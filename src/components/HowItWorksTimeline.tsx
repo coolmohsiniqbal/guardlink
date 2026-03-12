@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 import PhoneMockup from "./PhoneMockup";
 import PhoneMockupAlert from "./PhoneMockupAlert";
+import LaptopMockup from "./LaptopMockup";
 
 /* ══════════════════════════════════════════════════════════
    COLOUR SYSTEM
@@ -182,6 +183,7 @@ export default function HowItWorksTimeline() {
     const [activeIndex, setActiveIndex] = React.useState(0);
     const [calloutStep, setCalloutStep] = React.useState(0);
     const [calloutStep2, setCalloutStep2] = React.useState(0);
+    const [hasEntered, setHasEntered] = React.useState(false);
 
     const { scrollYProgress } = useScroll({
         target: sectionRef,
@@ -194,6 +196,9 @@ export default function HowItWorksTimeline() {
         const raw = adjusted * TOTAL;
         const idx = Math.min(TOTAL - 1, Math.floor(raw));
         setActiveIndex(idx);
+
+        /* Mark section as entered once user starts scrolling into it */
+        if (v > 0.02 && !hasEntered) setHasEntered(true);
 
         /* Callout appears partway into step 1 */
         if (idx === 0) {
@@ -267,18 +272,20 @@ export default function HowItWorksTimeline() {
                         <div className="relative pl-16 pr-8 w-full pt-[clamp(120px,18vh,200px)]">
                             {STEPS.map((step, i) => {
                                 const isActive = i === activeIndex;
+                                /* Step 1 needs hasEntered for initial entrance animation */
+                                const isVisible = isActive && (i > 0 || hasEntered);
 
                                 return (
                                     <div
                                         key={i}
-                                        className="absolute inset-0 flex items-start pl-16 pr-8 pt-[clamp(120px,18vh,200px)] transition-all duration-[600ms] ease-in-out"
+                                        className="absolute inset-0 flex items-start pl-16 pr-8 pt-[clamp(120px,18vh,200px)] transition-all duration-[800ms] ease-out"
                                         style={{
-                                            opacity: isActive ? 1 : 0,
-                                            transform: isActive
+                                            opacity: isVisible ? 1 : 0,
+                                            transform: isVisible
                                                 ? "translateY(0)"
                                                 : i < activeIndex
                                                     ? "translateY(-30px)"
-                                                    : "translateY(30px)",
+                                                    : "translateY(40px)",
                                             pointerEvents: isActive ? "auto" : "none",
                                         }}
                                     >
@@ -333,10 +340,10 @@ export default function HowItWorksTimeline() {
                     >
                         {/* ── Step 1: PhoneMockup with callouts ── */}
                         <div
-                            className="absolute inset-0 flex items-center justify-center transition-all duration-[600ms] ease-in-out pt-[40px] pb-8 pl-6 pr-16"
+                            className="absolute inset-0 flex items-center justify-center transition-all duration-[800ms] ease-out pt-[40px] pb-8 pl-6 pr-16"
                             style={{
-                                opacity: activeIndex === 0 ? 1 : 0,
-                                transform: activeIndex === 0 ? "translateY(0)" : "translateY(-8%)",
+                                opacity: activeIndex === 0 && hasEntered ? 1 : 0,
+                                transform: activeIndex === 0 && hasEntered ? "translateY(0) scale(1)" : activeIndex > 0 ? "translateY(-8%) scale(0.97)" : "translateY(30px) scale(0.97)",
                                 zIndex: activeIndex === 0 ? 3 : 1,
                                 pointerEvents: activeIndex === 0 ? "auto" : "none",
                             }}
@@ -357,17 +364,30 @@ export default function HowItWorksTimeline() {
                             <PhoneMockupAlert calloutStep={calloutStep2} />
                         </div>
 
-                        {/* ── Steps 3–4: Image container ── */}
+                        {/* ── Step 3: LaptopMockup with dashboard ── */}
+                        <div
+                            className="absolute inset-0 flex items-center justify-center transition-all duration-[800ms] ease-out pt-[40px] pb-8 pl-6 pr-16"
+                            style={{
+                                opacity: activeIndex === 2 ? 1 : 0,
+                                transform: activeIndex === 2 ? "translateY(0)" : activeIndex < 2 ? "translateY(8%)" : "translateY(-8%)",
+                                zIndex: activeIndex === 2 ? 3 : 1,
+                                pointerEvents: activeIndex === 2 ? "auto" : "none",
+                            }}
+                        >
+                            <LaptopMockup />
+                        </div>
+
+                        {/* ── Step 4: Image container ── */}
                         <div
                             className="relative w-full h-[calc(100vh-16rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
                             style={{
                                 boxShadow: `0 0 40px ${c.glow}, 0 8px 32px rgba(0,0,0,0.4)`,
-                                opacity: activeIndex > 1 ? 1 : 0,
+                                opacity: activeIndex > 2 ? 1 : 0,
                             }}
                         >
-                            {/* Image layers — crossfade + slide (steps 3-4 only) */}
+                            {/* Image layers — step 4 only */}
                             {STEPS.map((step, i) => {
-                                if (i <= 1) return null; // Steps 1-2 use phone mockups
+                                if (i <= 2) return null; // Steps 1-3 use custom mockups
                                 const isActive = i === activeIndex;
                                 const isPast = i < activeIndex;
 
