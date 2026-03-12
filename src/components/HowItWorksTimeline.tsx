@@ -139,12 +139,21 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
 
             {/* Content */}
             <div className="px-6 pt-6">
-                <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center mb-4"
-                    style={{ background: c.iconBg, border: `1.5px solid ${c.accent}30` }}
+                <span
+                    style={{
+                        display: "block",
+                        fontSize: "48px",
+                        fontWeight: 200,
+                        fontFamily: "'Mona Sans', system-ui, sans-serif",
+                        fontStretch: "75%",
+                        color: "rgba(148,163,184,0.25)",
+                        lineHeight: 1,
+                        marginBottom: "12px",
+                        letterSpacing: "-0.04em",
+                    }}
                 >
-                    <span style={{ color: c.accent, fontSize: "16px", fontWeight: 800, fontFamily: "'Mona Sans', system-ui, sans-serif" }}>{step.num}</span>
-                </div>
+                    {step.num}
+                </span>
                 <h3
                     className="text-2xl font-extrabold mb-3"
                     style={{ color: "#E2E8F0", letterSpacing: "-0.02em" }}
@@ -254,25 +263,23 @@ export default function HowItWorksTimeline() {
                                         }}
                                     >
                                         <div className="max-w-lg">
-                                            {/* Step number */}
-                                            <div
-                                                className="w-12 h-12 rounded-xl flex items-center justify-center mb-6 transition-all duration-[600ms] ease-in-out"
+                                            {/* Step number — large, light, editorial */}
+                                            <span
+                                                className="transition-all duration-[600ms] ease-in-out"
                                                 style={{
-                                                    background: sc.iconBg,
-                                                    border: `1.5px solid ${sc.accent}30`,
+                                                    display: "block",
+                                                    fontSize: "72px",
+                                                    fontWeight: 200,
+                                                    fontFamily: "'Mona Sans', system-ui, sans-serif",
+                                                    fontStretch: "75%",
+                                                    color: "rgba(148,163,184,0.2)",
+                                                    lineHeight: 1,
+                                                    marginBottom: "16px",
+                                                    letterSpacing: "-0.04em",
                                                 }}
                                             >
-                                                <span
-                                                    style={{
-                                                        color: sc.accent,
-                                                        fontSize: "20px",
-                                                        fontWeight: 800,
-                                                        fontFamily: "'Mona Sans', system-ui, sans-serif",
-                                                    }}
-                                                >
-                                                    {step.num}
-                                                </span>
-                                            </div>
+                                                {step.num}
+                                            </span>
 
                                             {/* Heading */}
                                             <h3
