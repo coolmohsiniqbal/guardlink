@@ -39,7 +39,7 @@ const DESC: React.CSSProperties = {
     fontFamily: "'DM Sans', system-ui, sans-serif",
 };
 
-/* ── Dashboard mockup with annotations on both sides ── */
+/* ── Full-bleed dashboard image with overlapping annotations ── */
 export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number }) {
     const show = calloutStep >= 1;
 
@@ -52,18 +52,46 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "16px",
             }}
         >
-            {/* ── LEFT annotations ── */}
+            {/* ── Dashboard image — fills the entire container ── */}
+            <img
+                src="/images/guardlink-web.png"
+                alt="GuardLink Dashboard"
+                style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    borderRadius: "14px",
+                    display: "block",
+                    border: "2px solid rgba(255,255,255,0.06)",
+                }}
+            />
+
+            {/* Subtle vignette overlay for annotation readability */}
             <div
                 style={{
+                    position: "absolute",
+                    inset: 0,
+                    borderRadius: "14px",
+                    pointerEvents: "none",
+                    background:
+                        "linear-gradient(to right, rgba(8,12,10,0.5) 0%, transparent 25%, transparent 75%, rgba(8,12,10,0.5) 100%)",
+                }}
+            />
+
+            {/* ── LEFT annotations (overlapping image) ── */}
+            <div
+                style={{
+                    position: "absolute",
+                    left: "20px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
                     width: "175px",
-                    flexShrink: 0,
                     display: "flex",
                     flexDirection: "column",
                     gap: "12px",
-                    alignSelf: "center",
+                    zIndex: 10,
                 }}
             >
                 {/* Officers Online */}
@@ -78,7 +106,6 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                 >
                     <div style={ACCENT_BAR} />
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                        {/* Live dot */}
                         <div
                             style={{
                                 width: "6px",
@@ -113,40 +140,18 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                 </div>
             </div>
 
-            {/* ── CENTER: Full-width dashboard image (no tablet frame) ── */}
+            {/* ── RIGHT annotations (overlapping image) ── */}
             <div
                 style={{
-                    flex: 1,
-                    minWidth: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                }}
-            >
-                <img
-                    src="/images/guardlink-web.png"
-                    alt="GuardLink Dashboard"
-                    style={{
-                        width: "100%",
-                        maxWidth: "620px",
-                        height: "auto",
-                        borderRadius: "14px",
-                        display: "block",
-                        border: "2px solid rgba(255,255,255,0.06)",
-                        boxShadow: "0 8px 40px rgba(0,0,0,0.5), 0 0 60px rgba(29,78,216,0.08)",
-                    }}
-                />
-            </div>
-
-            {/* ── RIGHT annotations ── */}
-            <div
-                style={{
+                    position: "absolute",
+                    right: "20px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
                     width: "175px",
-                    flexShrink: 0,
                     display: "flex",
                     flexDirection: "column",
                     gap: "12px",
-                    alignSelf: "center",
+                    zIndex: 10,
                 }}
             >
                 {/* Send BOLO */}
@@ -161,7 +166,6 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                 >
                     <div style={ACCENT_BAR} />
                     <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-                        {/* Broadcast icon */}
                         <svg
                             width="14"
                             height="14"
@@ -185,7 +189,7 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                     </div>
                 </div>
 
-                {/* Real-time Dispatch */}
+                {/* Live Command View */}
                 <div
                     style={{
                         ...CARD_BASE,
