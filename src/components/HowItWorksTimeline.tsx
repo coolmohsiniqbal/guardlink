@@ -185,27 +185,46 @@ export default function HowItWorksTimeline() {
     const [calloutStep2, setCalloutStep2] = React.useState(0);
     const [hasEntered, setHasEntered] = React.useState(false);
     const [introOpacity, setIntroOpacity] = React.useState(1);
+    const [typeProgress, setTypeProgress] = React.useState(0);
+    const [subtitleOpacity, setSubtitleOpacity] = React.useState(0);
+
+    const HERO_TITLE = "From Incident to Arrest";
+    const HERO_SUBTITLE = "See how GuardLink connects every officer on the ground.";
 
     const { scrollYProgress } = useScroll({
         target: sectionRef,
         offset: ["start start", "end end"],
     });
 
-    /* Map overall scroll to intro fade + active step + callout sub-progress */
+    /*
+     * Scroll phases:
+     *  0–8%   → Typewriter: heading characters reveal
+     *  8–11%  → Subtitle fades in, hold
+     * 11–15%  → Hero fades out + slides up
+     * 15–100% → Timeline steps
+     */
     useMotionValueEvent(scrollYProgress, "change", (v) => {
-        /* Intro occupies 0–12% of scroll, then fades out */
-        const introFade = Math.max(0, 1 - v / 0.10);
-        setIntroOpacity(introFade);
+        /* Phase 1: Typewriter (0–8%) */
+        const typeProg = Math.min(1, Math.max(0, v / 0.08));
+        setTypeProgress(typeProg);
 
-        /* Steps begin after intro phase (12%) */
-        const INTRO_END = 0.12;
-        const adjusted = Math.max(0, Math.min(1, (v - INTRO_END) / (1 - INTRO_END - 0.04)));
+        /* Phase 2: Subtitle fade-in (8–11%) */
+        const subProg = Math.min(1, Math.max(0, (v - 0.08) / 0.03));
+        setSubtitleOpacity(subProg);
+
+        /* Phase 3: Hero fades out (11–15%) */
+        const fadeOutProg = Math.min(1, Math.max(0, (v - 0.11) / 0.04));
+        setIntroOpacity(1 - fadeOutProg);
+
+        /* Phase 4: Timeline steps (15–100%) */
+        const TIMELINE_START = 0.15;
+        const adjusted = Math.max(0, Math.min(1, (v - TIMELINE_START) / (1 - TIMELINE_START - 0.04)));
         const raw = adjusted * TOTAL;
         const idx = Math.min(TOTAL - 1, Math.floor(raw));
         setActiveIndex(idx);
 
-        /* Mark section as entered once intro fades away */
-        if (v > INTRO_END && !hasEntered) setHasEntered(true);
+        /* Mark section as entered once hero fades away */
+        if (v > TIMELINE_START && !hasEntered) setHasEntered(true);
 
         /* Callout appears partway into step 1 */
         if (idx === 0) {
@@ -240,18 +259,18 @@ export default function HowItWorksTimeline() {
             <div
                 ref={sectionRef}
                 className="hidden md:block relative"
-                style={{ height: "600vh" }}
+                style={{ height: "700vh" }}
             >
                 <div className="sticky top-0 h-screen w-full overflow-hidden">
-                    {/* ── Full-screen intro hero — fades out on scroll ── */}
+                    {/* ── Full-screen intro hero — typewriter + fade out ── */}
                     <div
                         className="absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-none"
                         style={{
                             opacity: introOpacity,
-                            transform: `translateY(${(1 - introOpacity) * -40}px)`,
-                            transition: "transform 0.1s ease-out",
+                            transform: `translateY(${(1 - introOpacity) * -60}px)`,
                         }}
                     >
+                        {/* Typewriter heading */}
                         <h2
                             style={{
                                 color: "#ffffff",
@@ -264,8 +283,27 @@ export default function HowItWorksTimeline() {
                                 padding: "0 24px",
                             }}
                         >
-                            From Incident to Arrest
+                            {/* Visible characters */}
+                            <span>{HERO_TITLE.slice(0, Math.round(typeProgress * HERO_TITLE.length))}</span>
+                            {/* Blinking cursor — only show while typing */}
+                            {typeProgress < 1 && (
+                                <span
+                                    style={{
+                                        display: "inline-block",
+                                        width: "3px",
+                                        height: "0.85em",
+                                        background: "#22C55E",
+                                        marginLeft: "2px",
+                                        verticalAlign: "baseline",
+                                        animation: "blink-cursor 0.7s step-end infinite",
+                                    }}
+                                />
+                            )}
+                            {/* Invisible remainder — reserves space to prevent layout shift */}
+                            <span style={{ visibility: "hidden" }}>{HERO_TITLE.slice(Math.round(typeProgress * HERO_TITLE.length))}</span>
                         </h2>
+
+                        {/* Subtitle — fades in after typing completes */}
                         <p
                             style={{
                                 color: "rgba(255,255,255,0.5)",
@@ -274,9 +312,11 @@ export default function HowItWorksTimeline() {
                                 textAlign: "center",
                                 maxWidth: "500px",
                                 padding: "0 24px",
+                                opacity: subtitleOpacity,
+                                transform: `translateY(${(1 - subtitleOpacity) * 10}px)`,
                             }}
                         >
-                            See how GuardLink connects every officer on the ground.
+                            {HERO_SUBTITLE}
                         </p>
                     </div>
 

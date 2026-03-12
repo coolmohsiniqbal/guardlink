@@ -222,6 +222,11 @@ h1, h2, h3, h4, h5, h6 {
   75%, 100% { transform: scale(2.5); opacity: 0; }
 }
 
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
 /* ── Leaflet popup overrides — Airbnb-style cards ── */
 .incident-popup-airbnb.leaflet-popup {
   margin-bottom: 8px !important;
