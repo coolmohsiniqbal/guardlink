@@ -139,25 +139,24 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
 
             {/* Content */}
             <div className="px-6 pt-6">
-                <span
-                    style={{
-                        display: "block",
-                        fontSize: "48px",
-                        fontWeight: 200,
-                        fontFamily: "'Mona Sans', system-ui, sans-serif",
-                        fontStretch: "75%",
-                        color: "rgba(148,163,184,0.25)",
-                        lineHeight: 1,
-                        marginBottom: "12px",
-                        letterSpacing: "-0.04em",
-                    }}
-                >
-                    {step.num}
-                </span>
                 <h3
-                    className="text-2xl font-extrabold mb-3"
+                    className="text-2xl font-extrabold mb-3 flex items-baseline gap-3"
                     style={{ color: "#E2E8F0", letterSpacing: "-0.02em" }}
                 >
+                    <span
+                        style={{
+                            fontSize: "40px",
+                            fontWeight: 200,
+                            fontFamily: "'Mona Sans', system-ui, sans-serif",
+                            fontStretch: "75%",
+                            color: "rgba(148,163,184,0.15)",
+                            letterSpacing: "-0.04em",
+                            lineHeight: 1,
+                            flexShrink: 0,
+                        }}
+                    >
+                        {step.num}
+                    </span>
                     {step.heading}
                 </h3>
                 <p
@@ -231,7 +230,7 @@ export default function HowItWorksTimeline() {
                 <div className="sticky top-0 h-screen w-full flex">
                     {/* ════════ LEFT COLUMN ════════ */}
                     <div
-                        className="w-1/2 h-full flex items-center relative overflow-hidden transition-all duration-[600ms] ease-in-out"
+                        className="w-1/2 h-full flex items-start relative overflow-hidden transition-all duration-[600ms] ease-in-out"
                         style={{ background: "#080C0A" }}
                     >
                         {/* Background glow */}
@@ -242,16 +241,15 @@ export default function HowItWorksTimeline() {
                             }}
                         />
 
-                        {/* Step content — crossfade */}
-                        <div className="relative pl-16 pr-8 w-full">
+                        {/* Step content — crossfade, top-aligned */}
+                        <div className="relative pl-16 pr-8 w-full pt-[clamp(120px,18vh,200px)]">
                             {STEPS.map((step, i) => {
                                 const isActive = i === activeIndex;
-                                const sc = COLOURS[i];
 
                                 return (
                                     <div
                                         key={i}
-                                        className="absolute inset-0 flex items-center pl-16 pr-8 transition-all duration-[600ms] ease-in-out"
+                                        className="absolute inset-0 flex items-start pl-16 pr-8 pt-[clamp(120px,18vh,200px)] transition-all duration-[600ms] ease-in-out"
                                         style={{
                                             opacity: isActive ? 1 : 0,
                                             transform: isActive
@@ -263,37 +261,33 @@ export default function HowItWorksTimeline() {
                                         }}
                                     >
                                         <div className="max-w-lg">
-                                            {/* Step number — large, light, editorial */}
-                                            <span
-                                                className="transition-all duration-[600ms] ease-in-out"
-                                                style={{
-                                                    display: "block",
-                                                    fontSize: "72px",
-                                                    fontWeight: 200,
-                                                    fontFamily: "'Mona Sans', system-ui, sans-serif",
-                                                    fontStretch: "75%",
-                                                    color: "rgba(148,163,184,0.2)",
-                                                    lineHeight: 1,
-                                                    marginBottom: "16px",
-                                                    letterSpacing: "-0.04em",
-                                                }}
-                                            >
-                                                {step.num}
-                                            </span>
-
-                                            {/* Heading */}
+                                            {/* Heading with inline faded number */}
                                             <h3
-                                                className="text-3xl lg:text-4xl font-extrabold mb-5"
+                                                className="text-3xl lg:text-4xl font-extrabold mb-5 flex items-baseline gap-4"
                                                 style={{
                                                     color: "#E2E8F0",
                                                     letterSpacing: "-0.02em",
                                                     lineHeight: 1.15,
                                                 }}
                                             >
+                                                <span
+                                                    style={{
+                                                        fontSize: "clamp(48px, 5vw, 64px)",
+                                                        fontWeight: 200,
+                                                        fontFamily: "'Mona Sans', system-ui, sans-serif",
+                                                        fontStretch: "75%",
+                                                        color: "rgba(148,163,184,0.15)",
+                                                        letterSpacing: "-0.04em",
+                                                        lineHeight: 1,
+                                                        flexShrink: 0,
+                                                    }}
+                                                >
+                                                    {step.num}
+                                                </span>
                                                 {step.heading}
                                             </h3>
 
-                                            {/* Description — increased font size */}
+                                            {/* Description */}
                                             <p
                                                 className="text-base lg:text-lg leading-[1.75] max-w-md"
                                                 style={{ color: "#94A3B8" }}
@@ -307,9 +301,9 @@ export default function HowItWorksTimeline() {
                         </div>
                     </div>
 
-                    {/* ════════ RIGHT COLUMN — padded rounded image with border ════════ */}
+                    {/* ════════ RIGHT COLUMN — matching padding ════════ */}
                     <div
-                        className="w-1/2 h-full relative flex items-center justify-center pt-[40px] pb-8 px-6"
+                        className="w-1/2 h-full relative flex items-center justify-center pt-[40px] pb-8 pl-6 pr-16"
                         style={{ background: "#080C0A" }}
                     >
                         {/* Image container with border and rounded corners */}
