@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* ── Dark mode variable ── */
+.dark { --background: oklch(0 0 0); }
+
 /* ── Mona Sans — self-hosted variable font (weight + width axes) ── */
 @font-face {
   font-family: "Mona Sans";
