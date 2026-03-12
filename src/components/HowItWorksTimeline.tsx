@@ -58,7 +58,7 @@ interface Step {
 
 const STEPS: Step[] = [
     {
-        num: "1",
+        num: "01",
         heading: "Incident Recorded",
         description:
             "A security officer instantly logs the incident from their mobile — time, location, and full details captured on the GuardLink network.",
@@ -66,7 +66,7 @@ const STEPS: Step[] = [
             "https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=1200",
     },
     {
-        num: "2",
+        num: "02",
         heading: "Officers Nearby Alerted",
         description:
             "Nearby officers receive an instant alert with suspect details and incident type, enabling immediate coordinated response.",
@@ -74,7 +74,7 @@ const STEPS: Step[] = [
             "https://images.unsplash.com/photo-1582139329536-e7284fece509?w=1200",
     },
     {
-        num: "3",
+        num: "03",
         heading: "Law Enforcement Informed",
         description:
             "Law enforcement view live incident details via the GuardLink dashboard — fully briefed before they arrive on scene.",
@@ -82,7 +82,7 @@ const STEPS: Step[] = [
             "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200",
     },
     {
-        num: "4",
+        num: "04",
         heading: "Suspect Arrested",
         description:
             "Swift arrest made using real-time intelligence shared across the GuardLink network between officers on the ground.",
@@ -139,29 +139,32 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
 
             {/* Content */}
             <div className="px-6 pt-6">
-                <h3
-                    className="text-2xl font-extrabold mb-3 flex items-baseline gap-3"
-                    style={{ color: "#E2E8F0", letterSpacing: "-0.02em" }}
+                <span
+                    style={{
+                        display: "block",
+                        fontSize: "14px",
+                        fontWeight: 700,
+                        fontFamily: "'DM Sans', system-ui, sans-serif",
+                        color: "rgba(255,255,255,0.3)",
+                        letterSpacing: "-0.02em",
+                        marginBottom: "6px",
+                    }}
                 >
-                    <span
-                        style={{
-                            fontSize: "40px",
-                            fontWeight: 200,
-                            fontFamily: "'Mona Sans', system-ui, sans-serif",
-                            fontStretch: "75%",
-                            color: "rgba(148,163,184,0.15)",
-                            letterSpacing: "-0.04em",
-                            lineHeight: 1,
-                            flexShrink: 0,
-                        }}
-                    >
-                        {step.num}
-                    </span>
+                    {step.num}
+                </span>
+                <h3
+                    className="text-2xl mb-3"
+                    style={{
+                        color: "#ffffff",
+                        fontWeight: 700,
+                        letterSpacing: "-0.04em",
+                    }}
+                >
                     {step.heading}
                 </h3>
                 <p
                     className="text-base leading-[1.7] max-w-sm"
-                    style={{ color: "#94A3B8" }}
+                    style={{ color: "rgba(255,255,255,0.5)" }}
                 >
                     {step.description}
                 </p>
@@ -201,14 +204,19 @@ export default function HowItWorksTimeline() {
             {/* ── Intro header ── */}
             <div className="pt-40 pb-16 px-6 text-center">
                 <h2
-                    className="text-4xl md:text-5xl font-extrabold mb-4"
-                    style={{ color: "#E2E8F0", letterSpacing: "-0.03em" }}
+                    className="text-4xl md:text-6xl mb-4"
+                    style={{
+                        color: "#ffffff",
+                        fontWeight: 700,
+                        letterSpacing: "-0.04em",
+                        lineHeight: 1.1,
+                    }}
                 >
                     From Incident to Arrest
                 </h2>
                 <p
-                    className="text-base mt-4 max-w-lg mx-auto"
-                    style={{ color: "#94A3B8" }}
+                    className="text-lg mt-4 max-w-lg mx-auto"
+                    style={{ color: "rgba(255,255,255,0.5)" }}
                 >
                     See how GuardLink connects every officer on the ground.
                 </p>
@@ -261,36 +269,39 @@ export default function HowItWorksTimeline() {
                                         }}
                                     >
                                         <div className="max-w-lg">
-                                            {/* Heading with inline faded number */}
-                                            <h3
-                                                className="text-3xl lg:text-4xl font-extrabold mb-5 flex items-baseline gap-4"
+                                            {/* Step number — above heading, bold, light */}
+                                            <span
+                                                className="transition-all duration-[600ms] ease-in-out"
                                                 style={{
-                                                    color: "#E2E8F0",
+                                                    display: "block",
+                                                    fontSize: "16px",
+                                                    fontWeight: 700,
+                                                    fontFamily: "'DM Sans', system-ui, sans-serif",
+                                                    color: "rgba(255,255,255,0.25)",
                                                     letterSpacing: "-0.02em",
-                                                    lineHeight: 1.15,
+                                                    marginBottom: "10px",
                                                 }}
                                             >
-                                                <span
-                                                    style={{
-                                                        fontSize: "clamp(48px, 5vw, 64px)",
-                                                        fontWeight: 200,
-                                                        fontFamily: "'Mona Sans', system-ui, sans-serif",
-                                                        fontStretch: "75%",
-                                                        color: "rgba(148,163,184,0.15)",
-                                                        letterSpacing: "-0.04em",
-                                                        lineHeight: 1,
-                                                        flexShrink: 0,
-                                                    }}
-                                                >
-                                                    {step.num}
-                                                </span>
+                                                {step.num}
+                                            </span>
+
+                                            {/* Heading */}
+                                            <h3
+                                                className="text-3xl lg:text-5xl mb-5"
+                                                style={{
+                                                    color: "#ffffff",
+                                                    fontWeight: 700,
+                                                    letterSpacing: "-0.04em",
+                                                    lineHeight: 1.1,
+                                                }}
+                                            >
                                                 {step.heading}
                                             </h3>
 
                                             {/* Description */}
                                             <p
-                                                className="text-base lg:text-lg leading-[1.75] max-w-md"
-                                                style={{ color: "#94A3B8" }}
+                                                className="text-base lg:text-lg leading-[1.7] max-w-md"
+                                                style={{ color: "rgba(255,255,255,0.5)" }}
                                             >
                                                 {step.description}
                                             </p>

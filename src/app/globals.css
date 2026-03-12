@@ -46,28 +46,27 @@
   --color-neutral-slate: #0F1510;
 
   /* ── Typography ── */
-  --font-sans: "Mona Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Mona Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "DM Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Share Tech Mono", "JetBrains Mono", monospace;
   --font-tac: "Rajdhani", "Inter", sans-serif;
 }
 
-/* ── Body — Mona Sans Normal ── */
+/* ── Body — DM Sans ── */
 body {
   background-color: var(--color-base);
-  color: var(--color-white-soft);
+  color: #ffffff;
   scroll-behavior: smooth;
   overscroll-behavior-y: none;
-  font-family: "Mona Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  font-stretch: 100%;
-  line-height: 1.7;
+  font-family: "DM Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.6;
 }
 
-/* ── All headings — Mona Sans Narrow ── */
+/* ── All headings — DM Sans tight tracking ── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: "Mona Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  font-stretch: 75%;
-  letter-spacing: -0.02em;
+  font-family: "DM Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  color: #ffffff;
 }
 
 /* ── Tactical heading class ── */
