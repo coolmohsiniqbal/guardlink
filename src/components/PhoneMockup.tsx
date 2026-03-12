@@ -210,25 +210,26 @@ export default function PhoneMockup({ calloutStep = 0 }: { calloutStep?: number 
             </div>
 
             {/* ═══════════════════════════════════════════════════════
-                SINGLE ANNOTATION CALLOUT — from ALERT button
+                SINGLE ANNOTATION CALLOUT — LEFT side, from ALERT button
                ═══════════════════════════════════════════════════════ */}
             <div
                 style={{
                     position: "absolute",
-                    /* Position to the right of the phone, aligned with the ALERT button area */
-                    right: "2%",
+                    /* Position to the LEFT of the phone, aligned with the ALERT button area */
+                    left: "2%",
                     bottom: "18%",
                     opacity: showCallout ? 1 : 0,
-                    transform: showCallout ? "translateX(0)" : "translateX(20px)",
+                    transform: showCallout ? "translateX(0)" : "translateX(-20px)",
                     transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                     pointerEvents: "none",
                     zIndex: 20,
                     display: "flex",
+                    flexDirection: "row-reverse",
                     alignItems: "flex-start",
                     gap: "0",
                 }}
             >
-                {/* ── Annotation line (angled, from ALERT button to card) ── */}
+                {/* ── Annotation line (mirrored — angled left, from phone to card) ── */}
                 <svg
                     width="60"
                     height="60"
@@ -236,16 +237,16 @@ export default function PhoneMockup({ calloutStep = 0 }: { calloutStep?: number 
                     fill="none"
                     style={{ flexShrink: 0, marginTop: "14px" }}
                 >
-                    {/* Dot on the phone side */}
-                    <circle cx="4" cy="40" r="3" fill="#EF4444" opacity="0.8" />
-                    <circle cx="4" cy="40" r="6" fill="none" stroke="#EF4444" strokeWidth="1" opacity="0.3">
+                    {/* Dot on the phone side (right end) */}
+                    <circle cx="56" cy="40" r="3" fill="#EF4444" opacity="0.8" />
+                    <circle cx="56" cy="40" r="6" fill="none" stroke="#EF4444" strokeWidth="1" opacity="0.3">
                         <animate attributeName="r" values="3;8;3" dur="2.5s" repeatCount="indefinite" />
                         <animate attributeName="opacity" values="0.4;0;0.4" dur="2.5s" repeatCount="indefinite" />
                     </circle>
-                    {/* Angled line */}
-                    <path d="M 7 40 L 30 20 L 58 20" stroke="#EF4444" strokeWidth="1" strokeOpacity="0.4" fill="none" />
-                    {/* Endpoint dot */}
-                    <circle cx="58" cy="20" r="2" fill="#EF4444" opacity="0.5" />
+                    {/* Angled line — mirrored */}
+                    <path d="M 53 40 L 30 20 L 2 20" stroke="#EF4444" strokeWidth="1" strokeOpacity="0.4" fill="none" />
+                    {/* Endpoint dot (left end, connecting to card) */}
+                    <circle cx="2" cy="20" r="2" fill="#EF4444" opacity="0.5" />
                 </svg>
 
                 {/* ── Callout card ── */}
@@ -267,25 +268,10 @@ export default function PhoneMockup({ calloutStep = 0 }: { calloutStep?: number 
                     }} />
                     <div style={{
                         fontSize: "12px", fontWeight: 700, color: "#ffffff",
-                        letterSpacing: "-0.02em", marginBottom: "6px",
+                        letterSpacing: "-0.02em",
                         fontFamily: "'DM Sans', system-ui, sans-serif",
                     }}>
                         Instant Alert
-                    </div>
-                    <div style={{
-                        fontSize: "11px", fontWeight: 400, color: "rgba(255,255,255,0.45)",
-                        lineHeight: 1.5, fontFamily: "'DM Sans', system-ui, sans-serif",
-                    }}>
-                        One tap sends an emergency alert to control room and all nearby units with location and officer ID.
-                    </div>
-                    {/* Status pill */}
-                    <div style={{
-                        marginTop: "10px", display: "inline-flex", alignItems: "center", gap: "5px",
-                        padding: "3px 8px", borderRadius: "20px",
-                        background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.15)",
-                    }}>
-                        <span style={{ width: "4px", height: "4px", borderRadius: "50%", background: "#EF4444", animation: "pulse-dot 1.5s ease-in-out infinite" }} />
-                        <span style={{ fontSize: "8px", fontWeight: 700, color: "#EF4444", letterSpacing: "0.08em" }}>LIVE DISPATCH</span>
                     </div>
                 </div>
             </div>
