@@ -44,12 +44,29 @@ export default function Home() {
           <IncidentMap scrollYProgress={scrollYProgress} />
           <GuardHUD scrollYProgress={scrollYProgress} />
 
+          {/* Full hero overlay — darkens frames so text/HUD reads clearly */}
+          <div
+            className="absolute inset-0 pointer-events-none z-[4]"
+            style={{
+              background: "rgba(8,12,10,0.35)",
+            }}
+          />
+
           {/* Top gradient scrim — ensures navbar legibility over hero content */}
           <div
             className="absolute top-0 left-0 right-0 pointer-events-none z-[6]"
             style={{
               height: "180px",
               background: "linear-gradient(to bottom, rgba(8,12,10,0.85) 0%, rgba(8,12,10,0.45) 50%, transparent 100%)",
+            }}
+          />
+
+          {/* Bottom gradient — smooth transition to post-hero content */}
+          <div
+            className="absolute bottom-0 left-0 right-0 pointer-events-none z-[6]"
+            style={{
+              height: "200px",
+              background: "linear-gradient(to top, rgba(8,12,10,0.9) 0%, rgba(8,12,10,0.4) 50%, transparent 100%)",
             }}
           />
 

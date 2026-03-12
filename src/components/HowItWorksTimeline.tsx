@@ -7,7 +7,7 @@ import {
     useTransform,
     useMotionValueEvent,
 } from "framer-motion";
-import { Eye, Bell, Shield, CheckCircle, type LucideIcon } from "lucide-react";
+// Icons removed — using step numbers instead
 
 /* ══════════════════════════════════════════════════════════
    COLOUR SYSTEM
@@ -50,7 +50,6 @@ const COLOURS: StepColour[] = [
    DATA
    ══════════════════════════════════════════════════════════ */
 interface Step {
-    icon: LucideIcon;
     num: string;
     heading: string;
     description: string;
@@ -59,8 +58,7 @@ interface Step {
 
 const STEPS: Step[] = [
     {
-        icon: Eye,
-        num: "01",
+        num: "1",
         heading: "Incident Recorded",
         description:
             "A security officer instantly logs the incident from their mobile — time, location, and full details captured on the GuardLink network.",
@@ -68,8 +66,7 @@ const STEPS: Step[] = [
             "https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=1200",
     },
     {
-        icon: Bell,
-        num: "02",
+        num: "2",
         heading: "Officers Nearby Alerted",
         description:
             "Nearby officers receive an instant alert with suspect details and incident type, enabling immediate coordinated response.",
@@ -77,8 +74,7 @@ const STEPS: Step[] = [
             "https://images.unsplash.com/photo-1582139329536-e7284fece509?w=1200",
     },
     {
-        icon: Shield,
-        num: "03",
+        num: "3",
         heading: "Law Enforcement Informed",
         description:
             "Law enforcement view live incident details via the GuardLink dashboard — fully briefed before they arrive on scene.",
@@ -86,8 +82,7 @@ const STEPS: Step[] = [
             "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200",
     },
     {
-        icon: CheckCircle,
-        num: "04",
+        num: "4",
         heading: "Suspect Arrested",
         description:
             "Swift arrest made using real-time intelligence shared across the GuardLink network between officers on the ground.",
@@ -109,7 +104,6 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
     });
     const opacity = useTransform(scrollYProgress, [0, 1], [0, 1]);
     const y = useTransform(scrollYProgress, [0, 1], [40, 0]);
-    const Icon = step.icon;
     const c = COLOURS[index];
 
     return (
@@ -146,10 +140,10 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
             {/* Content */}
             <div className="px-6 pt-6">
                 <div
-                    className="w-9 h-9 rounded-lg flex items-center justify-center mb-4"
-                    style={{ background: c.iconBg }}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center mb-4"
+                    style={{ background: c.iconBg, border: `1.5px solid ${c.accent}30` }}
                 >
-                    <Icon size={20} style={{ color: c.accent }} />
+                    <span style={{ color: c.accent, fontSize: "16px", fontWeight: 800, fontFamily: "'Mona Sans', system-ui, sans-serif" }}>{step.num}</span>
                 </div>
                 <h3
                     className="text-2xl font-extrabold mb-3"
@@ -242,7 +236,6 @@ export default function HowItWorksTimeline() {
                         {/* Step content — crossfade */}
                         <div className="relative pl-16 pr-8 w-full">
                             {STEPS.map((step, i) => {
-                                const Icon = step.icon;
                                 const isActive = i === activeIndex;
                                 const sc = COLOURS[i];
 
@@ -261,17 +254,24 @@ export default function HowItWorksTimeline() {
                                         }}
                                     >
                                         <div className="max-w-lg">
-                                            {/* Icon */}
+                                            {/* Step number */}
                                             <div
                                                 className="w-12 h-12 rounded-xl flex items-center justify-center mb-6 transition-all duration-[600ms] ease-in-out"
                                                 style={{
                                                     background: sc.iconBg,
+                                                    border: `1.5px solid ${sc.accent}30`,
                                                 }}
                                             >
-                                                <Icon
-                                                    size={22}
-                                                    style={{ color: sc.accent }}
-                                                />
+                                                <span
+                                                    style={{
+                                                        color: sc.accent,
+                                                        fontSize: "20px",
+                                                        fontWeight: 800,
+                                                        fontFamily: "'Mona Sans', system-ui, sans-serif",
+                                                    }}
+                                                >
+                                                    {step.num}
+                                                </span>
                                             </div>
 
                                             {/* Heading */}
