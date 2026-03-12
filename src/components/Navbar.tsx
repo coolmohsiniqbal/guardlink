@@ -3,6 +3,7 @@
 import React, { useState, useCallback } from "react";
 import { Shield, Menu, X, ChevronDown, Camera, Bell, BarChart2, Map, Users, Cpu, Building2, ShieldCheck, Globe, FileText } from "lucide-react";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
+import { useDemoModal } from "./BookDemoModal";
 
 const MEGA_MENUS = {
     Products: {
@@ -51,6 +52,7 @@ type MegaKey = keyof typeof MEGA_MENUS;
 const NAV_LINKS: (MegaKey | "Company")[] = ["Solutions", "Products", "Company"];
 
 export default function Navbar() {
+    const { open: openDemoModal } = useDemoModal();
     const { scrollY } = useScroll();
     const [scrolled, setScrolled] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
@@ -126,12 +128,13 @@ export default function Navbar() {
 
                         {/* ── Right: CTA + Hamburger ── */}
                         <div className="flex items-center gap-3 flex-shrink-0">
-                            <a
-                                href="#demo"
-                                className="hidden md:inline-flex items-center px-4 py-2 rounded-md text-sm font-bold text-base bg-green-bright hover:brightness-110 transition-all duration-150 shadow-[0_0_16px_rgba(34,197,94,0.2)] hover:shadow-[0_0_24px_rgba(34,197,94,0.35)]"
+                            <button
+                                onClick={openDemoModal}
+                                className="hidden md:inline-flex items-center px-4 py-2 rounded-md text-sm font-bold text-base bg-green-bright hover:brightness-110 transition-all duration-150 shadow-[0_0_16px_rgba(34,197,94,0.2)] hover:shadow-[0_0_24px_rgba(34,197,94,0.35)] cursor-pointer"
+                                style={{ color: "#080C0A" }}
                             >
                                 Book a Demo
-                            </a>
+                            </button>
 
                             {/* Hamburger (mobile only) */}
                             <button
@@ -226,17 +229,16 @@ export default function Navbar() {
                             ))}
                         </nav>
 
-                        <motion.a
-                            href="#demo"
-                            onClick={closeMenu}
+                        <motion.button
+                            onClick={() => { closeMenu(); openDemoModal(); }}
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.28, duration: 0.25 }}
-                            className="w-full flex items-center justify-center px-4 py-4 rounded-md text-base font-bold text-base bg-green-bright hover:brightness-110 transition-all duration-150"
+                            className="w-full flex items-center justify-center px-4 py-4 rounded-md text-base font-bold text-base bg-green-bright hover:brightness-110 transition-all duration-150 cursor-pointer"
                             style={{ color: "#080C0A" }}
                         >
                             Book a Demo
-                        </motion.a>
+                        </motion.button>
                     </motion.div>
                 )}
             </AnimatePresence>

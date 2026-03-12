@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import { useScroll } from "framer-motion";
 
 import Navbar from "@/components/Navbar";
+import { DemoModalProvider } from "@/components/BookDemoModal";
 import GuardScrollCanvas from "@/components/GuardScrollCanvas";
 import GuardHUD from "@/components/GuardHUD";
 import HowItWorksTimeline from "@/components/HowItWorksTimeline";
@@ -29,6 +30,7 @@ export default function Home() {
   });
 
   return (
+    <DemoModalProvider>
     <main className="bg-base min-h-screen text-white-soft selection:bg-green-bright/30 selection:text-white">
 
       <Navbar />
@@ -87,5 +89,6 @@ export default function Home() {
       </div>
 
     </main>
+    </DemoModalProvider>
   );
 }
