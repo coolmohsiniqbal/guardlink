@@ -185,6 +185,32 @@ function TypewriterHero() {
     const heroRef = useRef<HTMLDivElement>(null);
     const [typeProgress, setTypeProgress] = React.useState(0);
     const [subtitleOpacity, setSubtitleOpacity] = React.useState(0);
+    const prevCharCount = useRef(0);
+    const audioCtxRef = useRef<AudioContext | null>(null);
+
+    /* Tiny click sound via Web Audio API */
+    const playTypeSound = React.useCallback(() => {
+        try {
+            if (!audioCtxRef.current) {
+                audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+            }
+            const ctx = audioCtxRef.current;
+            const oscillator = ctx.createOscillator();
+            const gain = ctx.createGain();
+            oscillator.connect(gain);
+            gain.connect(ctx.destination);
+
+            oscillator.type = "square";
+            oscillator.frequency.setValueAtTime(1800 + Math.random() * 600, ctx.currentTime);
+            gain.gain.setValueAtTime(0.03, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+
+            oscillator.start(ctx.currentTime);
+            oscillator.stop(ctx.currentTime + 0.04);
+        } catch {
+            /* silent fallback */
+        }
+    }, []);
 
     const { scrollYProgress } = useScroll({
         target: heroRef,
@@ -195,6 +221,13 @@ function TypewriterHero() {
         /* 0–60% → typewriter types out */
         const typeProg = Math.min(1, Math.max(0, v / 0.6));
         setTypeProgress(typeProg);
+
+        /* Play click for each new character typed (forward only) */
+        const charCount = Math.round(typeProg * HERO_TITLE.length);
+        if (charCount > prevCharCount.current) {
+            playTypeSound();
+        }
+        prevCharCount.current = charCount;
 
         /* 60–80% → subtitle fades in */
         const subProg = Math.min(1, Math.max(0, (v - 0.6) / 0.2));

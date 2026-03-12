@@ -2,9 +2,46 @@
 
 import React from "react";
 
-/* ── Tablet mockup with GuardLink dashboard + annotation callouts ── */
+/* ── Shared callout card styles ── */
+const CARD_BASE: React.CSSProperties = {
+    pointerEvents: "none",
+    padding: "14px 16px",
+    background: "rgba(8,12,10,0.75)",
+    backdropFilter: "blur(14px)",
+    WebkitBackdropFilter: "blur(14px)",
+    border: "1px solid rgba(29,78,216,0.15)",
+    borderRadius: "12px",
+};
+
+const ACCENT_BAR: React.CSSProperties = {
+    width: "24px",
+    height: "2px",
+    background: "#1D4ED8",
+    borderRadius: "1px",
+    marginBottom: "10px",
+    opacity: 0.6,
+};
+
+const LABEL: React.CSSProperties = {
+    fontSize: "12px",
+    fontWeight: 700,
+    color: "#ffffff",
+    letterSpacing: "-0.02em",
+    marginBottom: "6px",
+    fontFamily: "'DM Sans', system-ui, sans-serif",
+};
+
+const DESC: React.CSSProperties = {
+    fontSize: "11px",
+    fontWeight: 400,
+    color: "rgba(255,255,255,0.45)",
+    lineHeight: 1.5,
+    fontFamily: "'DM Sans', system-ui, sans-serif",
+};
+
+/* ── Dashboard mockup with annotations on both sides ── */
 export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number }) {
-    const showCallout = calloutStep >= 1;
+    const show = calloutStep >= 1;
 
     return (
         <div
@@ -15,13 +52,13 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                gap: "20px",
+                gap: "16px",
             }}
         >
-            {/* ── Annotation callouts — LEFT of tablet ── */}
+            {/* ── LEFT annotations ── */}
             <div
                 style={{
-                    width: "190px",
+                    width: "175px",
                     flexShrink: 0,
                     display: "flex",
                     flexDirection: "column",
@@ -29,40 +66,18 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                     alignSelf: "center",
                 }}
             >
-                {/* Callout 1: Officers Online */}
+                {/* Officers Online */}
                 <div
                     style={{
-                        opacity: showCallout ? 1 : 0,
-                        transform: showCallout ? "translateX(0)" : "translateX(-20px)",
+                        ...CARD_BASE,
+                        opacity: show ? 1 : 0,
+                        transform: show ? "translateX(0)" : "translateX(-20px)",
                         transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                         transitionDelay: "0s",
-                        pointerEvents: "none",
-                        padding: "14px 16px",
-                        background: "rgba(8,12,10,0.75)",
-                        backdropFilter: "blur(14px)",
-                        WebkitBackdropFilter: "blur(14px)",
-                        border: "1px solid rgba(29,78,216,0.15)",
-                        borderRadius: "12px",
                     }}
                 >
-                    <div
-                        style={{
-                            width: "24px",
-                            height: "2px",
-                            background: "#1D4ED8",
-                            borderRadius: "1px",
-                            marginBottom: "10px",
-                            opacity: 0.6,
-                        }}
-                    />
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                            marginBottom: "6px",
-                        }}
-                    >
+                    <div style={ACCENT_BAR} />
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
                         {/* Live dot */}
                         <div
                             style={{
@@ -73,116 +88,79 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                                 boxShadow: "0 0 6px rgba(34,197,94,0.6)",
                             }}
                         />
-                        <div
-                            style={{
-                                fontSize: "12px",
-                                fontWeight: 700,
-                                color: "#ffffff",
-                                letterSpacing: "-0.02em",
-                                fontFamily: "'DM Sans', system-ui, sans-serif",
-                            }}
-                        >
-                            Officers Online
-                        </div>
+                        <div style={{ ...LABEL, marginBottom: 0 }}>Officers Online</div>
                     </div>
-                    <div
-                        style={{
-                            fontSize: "11px",
-                            fontWeight: 400,
-                            color: "rgba(255,255,255,0.45)",
-                            lineHeight: 1.5,
-                            fontFamily: "'DM Sans', system-ui, sans-serif",
-                        }}
-                    >
+                    <div style={DESC}>
                         Live view of all active officers on patrol with real-time GPS tracking.
                     </div>
                 </div>
 
-                {/* Callout 2: Active Incidents */}
+                {/* Incident Overview */}
                 <div
                     style={{
-                        opacity: showCallout ? 1 : 0,
-                        transform: showCallout ? "translateX(0)" : "translateX(-20px)",
+                        ...CARD_BASE,
+                        opacity: show ? 1 : 0,
+                        transform: show ? "translateX(0)" : "translateX(-20px)",
                         transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                         transitionDelay: "0.15s",
-                        pointerEvents: "none",
-                        padding: "14px 16px",
-                        background: "rgba(8,12,10,0.75)",
-                        backdropFilter: "blur(14px)",
-                        WebkitBackdropFilter: "blur(14px)",
-                        border: "1px solid rgba(29,78,216,0.15)",
-                        borderRadius: "12px",
                     }}
                 >
-                    <div
-                        style={{
-                            width: "24px",
-                            height: "2px",
-                            background: "#1D4ED8",
-                            borderRadius: "1px",
-                            marginBottom: "10px",
-                            opacity: 0.6,
-                        }}
-                    />
-                    <div
-                        style={{
-                            fontSize: "12px",
-                            fontWeight: 700,
-                            color: "#ffffff",
-                            letterSpacing: "-0.02em",
-                            marginBottom: "6px",
-                            fontFamily: "'DM Sans', system-ui, sans-serif",
-                        }}
-                    >
-                        Incident Overview
-                    </div>
-                    <div
-                        style={{
-                            fontSize: "11px",
-                            fontWeight: 400,
-                            color: "rgba(255,255,255,0.45)",
-                            lineHeight: 1.5,
-                            fontFamily: "'DM Sans', system-ui, sans-serif",
-                        }}
-                    >
-                        Total active incidents on screen — pinpointed on the live map with severity levels.
+                    <div style={ACCENT_BAR} />
+                    <div style={LABEL}>Incident Overview</div>
+                    <div style={DESC}>
+                        Total active incidents pinpointed on the live map with severity levels.
                     </div>
                 </div>
+            </div>
 
-                {/* Callout 3: Send BOLO */}
+            {/* ── CENTER: Full-width dashboard image (no tablet frame) ── */}
+            <div
+                style={{
+                    flex: 1,
+                    minWidth: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                }}
+            >
+                <img
+                    src="/images/guardlink-web.png"
+                    alt="GuardLink Dashboard"
+                    style={{
+                        width: "100%",
+                        maxWidth: "620px",
+                        height: "auto",
+                        borderRadius: "14px",
+                        display: "block",
+                        border: "2px solid rgba(255,255,255,0.06)",
+                        boxShadow: "0 8px 40px rgba(0,0,0,0.5), 0 0 60px rgba(29,78,216,0.08)",
+                    }}
+                />
+            </div>
+
+            {/* ── RIGHT annotations ── */}
+            <div
+                style={{
+                    width: "175px",
+                    flexShrink: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
+                    alignSelf: "center",
+                }}
+            >
+                {/* Send BOLO */}
                 <div
                     style={{
-                        opacity: showCallout ? 1 : 0,
-                        transform: showCallout ? "translateX(0)" : "translateX(-20px)",
+                        ...CARD_BASE,
+                        opacity: show ? 1 : 0,
+                        transform: show ? "translateX(0)" : "translateX(20px)",
                         transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                         transitionDelay: "0.3s",
-                        pointerEvents: "none",
-                        padding: "14px 16px",
-                        background: "rgba(8,12,10,0.75)",
-                        backdropFilter: "blur(14px)",
-                        WebkitBackdropFilter: "blur(14px)",
-                        border: "1px solid rgba(29,78,216,0.15)",
-                        borderRadius: "12px",
                     }}
                 >
-                    <div
-                        style={{
-                            width: "24px",
-                            height: "2px",
-                            background: "#1D4ED8",
-                            borderRadius: "1px",
-                            marginBottom: "10px",
-                            opacity: 0.6,
-                        }}
-                    />
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                            marginBottom: "6px",
-                        }}
-                    >
+                    <div style={ACCENT_BAR} />
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
                         {/* Broadcast icon */}
                         <svg
                             width="14"
@@ -200,93 +178,28 @@ export default function TabletMockup({ calloutStep = 0 }: { calloutStep?: number
                             <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
                             <path d="M4.93 19.07a10 10 0 0 1 0-14.14" />
                         </svg>
-                        <div
-                            style={{
-                                fontSize: "12px",
-                                fontWeight: 700,
-                                color: "#ffffff",
-                                letterSpacing: "-0.02em",
-                                fontFamily: "'DM Sans', system-ui, sans-serif",
-                            }}
-                        >
-                            Send BOLO
-                        </div>
+                        <div style={{ ...LABEL, marginBottom: 0 }}>Send BOLO</div>
                     </div>
-                    <div
-                        style={{
-                            fontSize: "11px",
-                            fontWeight: 400,
-                            color: "rgba(255,255,255,0.45)",
-                            lineHeight: 1.5,
-                            fontFamily: "'DM Sans', system-ui, sans-serif",
-                        }}
-                    >
+                    <div style={DESC}>
                         Broadcast a Be On the Lookout alert to every officer on the street in seconds.
                     </div>
                 </div>
-            </div>
 
-            {/* ── Tablet frame ── */}
-            <div
-                style={{
-                    width: "90%",
-                    maxWidth: "480px",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    flexShrink: 1,
-                }}
-            >
-                {/* Tablet body */}
+                {/* Real-time Dispatch */}
                 <div
                     style={{
-                        width: "100%",
-                        aspectRatio: "4 / 3",
-                        borderRadius: "18px",
-                        overflow: "hidden",
-                        border: "3px solid #2a2a2a",
-                        background: "#111",
-                        position: "relative",
+                        ...CARD_BASE,
+                        opacity: show ? 1 : 0,
+                        transform: show ? "translateX(0)" : "translateX(20px)",
+                        transition: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+                        transitionDelay: "0.45s",
                     }}
                 >
-                    {/* Camera */}
-                    <div
-                        style={{
-                            position: "absolute",
-                            top: "10px",
-                            left: "50%",
-                            transform: "translateX(-50%)",
-                            width: "6px",
-                            height: "6px",
-                            borderRadius: "50%",
-                            background: "#1a1a1a",
-                            border: "1px solid #333",
-                            zIndex: 5,
-                        }}
-                    />
-
-                    {/* Dashboard screenshot */}
-                    <img
-                        src="/images/guardlink-web.png"
-                        alt="GuardLink Dashboard"
-                        style={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                            display: "block",
-                        }}
-                    />
-
-                    {/* Subtle screen reflection */}
-                    <div
-                        style={{
-                            position: "absolute",
-                            inset: 0,
-                            background:
-                                "linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 40%, rgba(255,255,255,0.01) 100%)",
-                            pointerEvents: "none",
-                        }}
-                    />
+                    <div style={ACCENT_BAR} />
+                    <div style={LABEL}>Live Command View</div>
+                    <div style={DESC}>
+                        Coordinating officers see the full picture — incidents, units, and suspect intel on one screen.
+                    </div>
                 </div>
             </div>
         </div>
