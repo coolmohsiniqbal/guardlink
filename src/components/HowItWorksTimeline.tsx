@@ -302,12 +302,12 @@ export default function HowItWorksTimeline() {
 
                     {/* ════════ RIGHT COLUMN — padded rounded image with border ════════ */}
                     <div
-                        className="w-1/2 h-full relative flex items-center justify-center py-8 px-6"
+                        className="w-1/2 h-full relative flex items-center justify-center pt-[40px] pb-8 px-6"
                         style={{ background: "#080C0A" }}
                     >
                         {/* Image container with border and rounded corners */}
                         <div
-                            className="relative w-full h-[calc(100vh-6rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
+                            className="relative w-full h-[calc(100vh-16rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
                             style={{
                                 boxShadow: `0 0 40px ${c.glow}, 0 8px 32px rgba(0,0,0,0.4)`,
                             }}
