@@ -111,14 +111,6 @@ export default function GuardHUD({ scrollYProgress }: GuardHUDProps) {
                 {/* Visual Map Grid (CSS overlay — green tint) */}
                 <div className="absolute inset-0 bg-[linear-gradient(rgba(34,197,94,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,197,94,0.03)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_50%,#000_10%,transparent_100%)]"></div>
 
-                {/* Pulse map dot */}
-                <div className="absolute top-1/3 left-[45%]">
-                    <div className="relative flex h-6 w-6">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-bright opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-6 w-6 border-2 border-green-bright bg-green-bright/50"></span>
-                    </div>
-                </div>
-
                 {/* Text UI */}
                 <div className="mt-auto mb-20 text-center flex flex-col items-center">
                     <div className="font-mono text-[10px] text-green-bright tracking-[0.2em] mb-6 bg-base/40 px-3 py-1 rounded-sm backdrop-blur-sm border border-green-mid/20">

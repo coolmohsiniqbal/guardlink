@@ -45,12 +45,12 @@ function StaggeredPopups({
     return null;
 }
 
-/* ── Alert data — 3 incidents spread across the map ── */
+/* ── Alert data — 3 incidents spread far apart across the map ── */
 const ALERTS = [
     {
         id: 1,
         type: "Fire" as const,
-        pos: [51.5175, -0.1430] as [number, number],
+        pos: [51.5195, -0.1570] as [number, number],
         location: "Oxford Circus Station",
         time: "2 min ago",
         severity: "Critical",
@@ -61,25 +61,25 @@ const ALERTS = [
     },
     {
         id: 2,
-        type: "Armed Person" as const,
-        pos: [51.5120, -0.1520] as [number, number],
-        location: "Regent Street — South",
+        type: "Suspect Vehicle" as const,
+        pos: [51.5100, -0.1280] as [number, number],
+        location: "Great Portland Street",
         time: "6 min ago",
-        severity: "Critical",
-        officer: "BRAVO-12",
-        desc: "Armed individual reported near Piccadilly junction. Armed response unit deployed.",
+        severity: "High",
+        officer: "FOXTROT-33",
+        desc: "Unregistered vehicle circling restricted zone. ANPR flagged — no match on database.",
         image: null,
         popupDirection: "above" as const,
     },
     {
         id: 3,
-        type: "Suspect Vehicle" as const,
-        pos: [51.5120, -0.1340] as [number, number],
-        location: "Great Portland Street",
+        type: "Armed Person" as const,
+        pos: [51.5145, -0.1430] as [number, number],
+        location: "Regent Street — South",
         time: "11 min ago",
-        severity: "High",
-        officer: "FOXTROT-33",
-        desc: "Unregistered vehicle circling restricted zone. ANPR flagged — no match on database.",
+        severity: "Critical",
+        officer: "BRAVO-12",
+        desc: "Armed individual reported near Piccadilly junction. Armed response unit deployed.",
         image: null,
         popupDirection: "above" as const,
     },
@@ -89,15 +89,15 @@ const ALERTS = [
 const CFG = {
     "Fire": {
         c: "#EF4444", dim: "rgba(239,68,68,0.12)", bdr: "rgba(239,68,68,0.35)",
-        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
     },
     "Armed Person": {
         c: "#DC2626", dim: "rgba(220,38,38,0.12)", bdr: "rgba(220,38,38,0.35)",
-        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
     },
     "Suspect Vehicle": {
         c: "#D97706", dim: "rgba(217,119,6,0.12)", bdr: "rgba(217,119,6,0.35)",
-        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
+        ico: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>`,
     },
 } as const;
 
@@ -107,24 +107,25 @@ const SEV: Record<string, { bg: string; txt: string }> = {
     Critical: { bg: "rgba(239,68,68,0.25)", txt: "#EF4444" },
 };
 
-/* ── Icon-only marker with centered pulse ── */
+/* ── Icon-only marker with centered pulse — consistent 56×56 ── */
+const MARKER_SIZE = 56;
+const ICON_RADIUS = 20;
+
 const createMarker = (type: keyof typeof CFG, direction: "above" | "below") => {
     const t = CFG[type];
-    const size = 52;
-    const iconR = 18;
-    const center = size / 2;
+    const center = MARKER_SIZE / 2;
 
     return L.divIcon({
         className: "incident-marker-airbnb",
         html: `
-      <div style="position:relative;width:${size}px;height:${size}px;cursor:pointer">
-        <div style="position:absolute;top:${center - 24}px;left:${center - 24}px;width:48px;height:48px;border-radius:50%;border:1.5px solid ${t.c};opacity:0.3;animation:incident-ping 2.5s cubic-bezier(0,0,.2,1) infinite"></div>
-        <div style="position:absolute;top:${center - 24}px;left:${center - 24}px;width:48px;height:48px;border-radius:50%;border:1px solid ${t.c};opacity:0.15;animation:incident-ping 2.5s cubic-bezier(0,0,.2,1) infinite;animation-delay:0.8s"></div>
-        <div style="position:absolute;top:${center - iconR}px;left:${center - iconR}px;width:${iconR * 2}px;height:${iconR * 2}px;border-radius:50%;background:${t.dim};border:1.5px solid ${t.bdr};backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px ${t.dim},0 4px 12px rgba(0,0,0,0.5);z-index:2">
+      <div style="position:relative;width:${MARKER_SIZE}px;height:${MARKER_SIZE}px;cursor:pointer">
+        <div style="position:absolute;top:${center - 26}px;left:${center - 26}px;width:52px;height:52px;border-radius:50%;border:1.5px solid ${t.c};opacity:0.3;animation:incident-ping 2.5s cubic-bezier(0,0,.2,1) infinite"></div>
+        <div style="position:absolute;top:${center - 26}px;left:${center - 26}px;width:52px;height:52px;border-radius:50%;border:1px solid ${t.c};opacity:0.15;animation:incident-ping 2.5s cubic-bezier(0,0,.2,1) infinite;animation-delay:0.8s"></div>
+        <div style="position:absolute;top:${center - ICON_RADIUS}px;left:${center - ICON_RADIUS}px;width:${ICON_RADIUS * 2}px;height:${ICON_RADIUS * 2}px;border-radius:50%;background:${t.dim};border:1.5px solid ${t.bdr};backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px ${t.dim},0 4px 12px rgba(0,0,0,0.5);z-index:2">
           ${t.ico}
         </div>
       </div>`,
-        iconSize: [size, size],
+        iconSize: [MARKER_SIZE, MARKER_SIZE],
         iconAnchor: [center, center],
         popupAnchor: direction === "below" ? [0, center + 8] : [0, -(center + 4)],
     });
@@ -132,16 +133,18 @@ const createMarker = (type: keyof typeof CFG, direction: "above" | "below") => {
 
 /*
  * SCROLL TIMELINE:
- * 0.67–0.74  → Map fades in (~160 frames play before map appears)
- * 0.74       → All 3 icons appear with pulse (no popovers yet)
- * 0.78       → 1st popover opens (Fire — with image)
- * 0.84       → 2nd popover opens (Armed Person)
- * 0.90       → 3rd popover opens (Suspect Vehicle)
+ * 0.67–0.74  → Map fades in
+ * 0.74       → 1st marker appears (Fire)
+ * 0.78       → 1st popup opens + 2nd marker appears (Suspect Vehicle)
+ * 0.84       → 2nd popup opens + 3rd marker appears (Armed Person)
+ * 0.90       → 3rd popup opens
  */
+const MARKER_THRESHOLDS = [0.74, 0.78, 0.84];
 const POPUP_THRESHOLDS = [0.78, 0.84, 0.90];
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [mapReady, setMapReady] = useState(false);
+    const [visibleMarkers, setVisibleMarkers] = useState(0);
     const [popupCount, setPopupCount] = useState(0);
     const markerRefs = useRef<(L.Marker | null)[]>([]);
     const mapKeyRef = useRef(Date.now());
@@ -159,20 +162,28 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const mapOpacity = useTransform(scrollYProgress, [0.67, 0.69, 0.74], [0, 0, 1]);
     const mapY = useTransform(scrollYProgress, [0.67, 0.69, 0.74], [80, 80, 0]);
 
-    /* Phase 2: open popovers one by one */
+    /* Show markers and popups one by one on scroll */
     useMotionValueEvent(scrollYProgress, "change", useCallback((v: number) => {
-        let count = 0;
-        for (let i = 0; i < POPUP_THRESHOLDS.length; i++) {
-            if (v >= POPUP_THRESHOLDS[i]) count = i + 1;
+        /* Count visible markers */
+        let mCount = 0;
+        for (let i = 0; i < MARKER_THRESHOLDS.length; i++) {
+            if (v >= MARKER_THRESHOLDS[i]) mCount = i + 1;
         }
-        setPopupCount((prev) => Math.max(prev, count));
+        setVisibleMarkers(mCount);
+
+        /* Count open popups */
+        let pCount = 0;
+        for (let i = 0; i < POPUP_THRESHOLDS.length; i++) {
+            if (v >= POPUP_THRESHOLDS[i]) pCount = i + 1;
+        }
+        setPopupCount((prev) => Math.max(prev, pCount));
     }, []));
 
     if (!mapReady) return null;
 
     return (
         <motion.div style={{ opacity: mapOpacity, y: mapY }} className="absolute inset-0 z-0 bg-base">
-            <MapContainer key={mapKeyRef.current} center={mapCenter} zoom={15} scrollWheelZoom={false} className="w-full h-full" zoomControl={false}>
+            <MapContainer key={mapKeyRef.current} center={mapCenter} zoom={14} scrollWheelZoom={false} className="w-full h-full" zoomControl={false} attributionControl={false}>
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                 <MapController />
                 <StaggeredPopups markerRefs={markerRefs} popupCount={popupCount} />
@@ -180,6 +191,9 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                 {ALERTS.map((a, idx) => {
                     const t = CFG[a.type];
                     const s = SEV[a.severity] || SEV.Medium;
+
+                    /* Only render marker if scroll has reached its threshold */
+                    if (idx >= visibleMarkers) return null;
 
                     return (
                         <Marker
