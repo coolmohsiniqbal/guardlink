@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 
 /* ── iPhone mockup using actual screenshot image + left-side annotation ── */
 export default function PhoneMockup({ calloutStep = 0 }: { calloutStep?: number }) {
@@ -18,40 +17,21 @@ export default function PhoneMockup({ calloutStep = 0 }: { calloutStep?: number 
                 justifyContent: "center",
             }}
         >
-            {/* ── iPhone frame with screenshot ── */}
-            <div
+            {/* ── iPhone screenshot ── */}
+            <img
+                src="/images/guardlink-app.png"
+                alt="GuardLink App"
                 style={{
-                    position: "relative",
                     width: "100%",
                     maxWidth: "65%",
                     aspectRatio: "9 / 18.5",
                     borderRadius: "36px",
                     overflow: "hidden",
                     zIndex: 10,
+                    display: "block",
+                    objectFit: "cover",
                 }}
-            >
-                {/* The actual app screenshot */}
-                <Image
-                    src="/images/guardlink-app.png"
-                    alt="GuardLink App"
-                    fill
-                    style={{ objectFit: "cover" }}
-                    priority
-                />
-
-                {/* Screen reflection overlay */}
-                <div
-                    style={{
-                        position: "absolute",
-                        inset: 0,
-                        background:
-                            "linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 50%, rgba(255,255,255,0.01) 100%)",
-                        pointerEvents: "none",
-                        borderRadius: "34px",
-                        zIndex: 20,
-                    }}
-                />
-            </div>
+            />
 
             {/* ═══════════════════════════════════════════════════════
                 ANNOTATION CALLOUT — LEFT side, anchored to ALERT button
