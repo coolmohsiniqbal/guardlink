@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/mona-sans/wdth.css";
 
 @theme {
   /* ── Base ── */
@@ -36,19 +37,28 @@
   --color-neutral-slate: #0F1510;
 
   /* ── Typography ── */
-  --font-sans: var(--font-inter);
+  --font-sans: "Mona Sans Variable", var(--font-inter), sans-serif;
+  --font-heading: "Mona Sans Variable", var(--font-inter), sans-serif;
   --font-mono: "Share Tech Mono", "JetBrains Mono", monospace;
   --font-tac: "Rajdhani", "Inter", sans-serif;
 }
 
-/* ── Body ── */
+/* ── Body — Mona Sans Normal ── */
 body {
   background-color: var(--color-base);
   color: var(--color-white-soft);
   scroll-behavior: smooth;
   overscroll-behavior-y: none;
   font-family: var(--font-sans);
+  font-stretch: 100%;
   line-height: 1.7;
+}
+
+/* ── All headings — Mona Sans Narrow ── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
 }
 
 /* ── Tactical heading class ── */
@@ -59,6 +69,7 @@ body {
 
 /* ── Headings ── */
 .font-headings {
+  font-stretch: 75%;
   letter-spacing: -0.02em;
 }
 

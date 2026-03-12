@@ -119,7 +119,6 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
                 className="relative w-full h-[50vh] overflow-hidden mx-4 rounded-xl"
                 style={{
                     width: "calc(100% - 2rem)",
-                    border: "1px solid #1E2E22",
                 }}
             >
                 <img
@@ -198,7 +197,7 @@ export default function HowItWorksTimeline() {
             className="relative w-screen -ml-[calc((100vw-100%)/2)]"
         >
             {/* ── Intro header ── */}
-            <div className="pt-32 pb-16 px-6 text-center">
+            <div className="pt-40 pb-16 px-6 text-center">
                 <h2
                     className="text-4xl md:text-5xl font-extrabold mb-4"
                     style={{ color: "#E2E8F0", letterSpacing: "-0.03em" }}
@@ -310,7 +309,6 @@ export default function HowItWorksTimeline() {
                         <div
                             className="relative w-full h-[calc(100vh-6rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
                             style={{
-                                border: `1px solid #1E2E22`,
                                 boxShadow: `0 0 40px ${c.glow}, 0 8px 32px rgba(0,0,0,0.4)`,
                             }}
                         >

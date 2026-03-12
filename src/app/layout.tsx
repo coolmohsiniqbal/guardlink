@@ -13,6 +13,8 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+// Mona Sans imported via @fontsource-variable in globals.css (supports width axis for Narrow headings)
+
 export const metadata: Metadata = {
   title: "GuardLink - Cinematic Showcase",
   description: "Real-time security. In every hand.",
