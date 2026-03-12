@@ -7,7 +7,7 @@ import {
     useTransform,
     useMotionValueEvent,
 } from "framer-motion";
-// Icons removed — using step numbers instead
+import PhoneMockup from "./PhoneMockup";
 
 /* ══════════════════════════════════════════════════════════
    COLOUR SYSTEM
@@ -179,18 +179,28 @@ function MobileStep({ step, index }: { step: Step; index: number }) {
 export default function HowItWorksTimeline() {
     const sectionRef = useRef<HTMLDivElement>(null);
     const [activeIndex, setActiveIndex] = React.useState(0);
+    const [calloutStep, setCalloutStep] = React.useState(0);
 
     const { scrollYProgress } = useScroll({
         target: sectionRef,
         offset: ["start start", "end end"],
     });
 
-    /* Map overall scroll to active step */
+    /* Map overall scroll to active step + callout sub-progress */
     useMotionValueEvent(scrollYProgress, "change", (v) => {
         const adjusted = Math.max(0, Math.min(1, (v - 0.08) / 0.84));
         const raw = adjusted * TOTAL;
         const idx = Math.min(TOTAL - 1, Math.floor(raw));
         setActiveIndex(idx);
+
+        /* Callout sub-steps within step 1 (idx 0): stagger 3 waves */
+        if (idx === 0) {
+            const stepLocal = raw - Math.floor(raw); // 0→1 within step
+            if (stepLocal > 0.6) setCalloutStep(3);
+            else if (stepLocal > 0.35) setCalloutStep(2);
+            else if (stepLocal > 0.15) setCalloutStep(1);
+            else setCalloutStep(0);
+        }
     });
 
     /* Current step colours */
@@ -317,15 +327,30 @@ export default function HowItWorksTimeline() {
                         className="w-1/2 h-full relative flex items-center justify-center pt-[40px] pb-8 pl-6 pr-16"
                         style={{ background: "#080C0A" }}
                     >
-                        {/* Image container with border and rounded corners */}
+                        {/* ── Step 1: PhoneMockup with callouts ── */}
+                        <div
+                            className="absolute inset-0 flex items-center justify-center transition-all duration-[600ms] ease-in-out pt-[40px] pb-8 pl-6 pr-16"
+                            style={{
+                                opacity: activeIndex === 0 ? 1 : 0,
+                                transform: activeIndex === 0 ? "translateY(0)" : "translateY(-8%)",
+                                zIndex: activeIndex === 0 ? 3 : 1,
+                                pointerEvents: activeIndex === 0 ? "auto" : "none",
+                            }}
+                        >
+                            <PhoneMockup calloutStep={calloutStep} />
+                        </div>
+
+                        {/* ── Steps 2–4: Image container ── */}
                         <div
                             className="relative w-full h-[calc(100vh-16rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
                             style={{
                                 boxShadow: `0 0 40px ${c.glow}, 0 8px 32px rgba(0,0,0,0.4)`,
+                                opacity: activeIndex > 0 ? 1 : 0,
                             }}
                         >
-                            {/* Image layers — crossfade + slide */}
+                            {/* Image layers — crossfade + slide (steps 2-4 only) */}
                             {STEPS.map((step, i) => {
+                                if (i === 0) return null; // Step 1 uses PhoneMockup
                                 const isActive = i === activeIndex;
                                 const isPast = i < activeIndex;
 
