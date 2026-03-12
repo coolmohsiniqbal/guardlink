@@ -46,8 +46,8 @@
   --color-neutral-slate: #0F1510;
 
   /* ── Typography ── */
-  --font-sans: "Mona Sans", var(--font-inter), sans-serif;
-  --font-heading: "Mona Sans", var(--font-inter), sans-serif;
+  --font-sans: "Mona Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Mona Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Share Tech Mono", "JetBrains Mono", monospace;
   --font-tac: "Rajdhani", "Inter", sans-serif;
 }
@@ -58,14 +58,14 @@ body {
   color: var(--color-white-soft);
   scroll-behavior: smooth;
   overscroll-behavior-y: none;
-  font-family: var(--font-sans);
+  font-family: "Mona Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   font-stretch: 100%;
   line-height: 1.7;
 }
 
 /* ── All headings — Mona Sans Narrow ── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
+  font-family: "Mona Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   font-stretch: 75%;
   letter-spacing: -0.02em;
 }

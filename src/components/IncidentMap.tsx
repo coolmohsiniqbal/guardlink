@@ -205,7 +205,7 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                     border: `1px solid ${t.bdr}`,
                                     borderRadius: "14px",
                                     overflow: "hidden",
-                                    fontFamily: "Inter, system-ui, sans-serif",
+                                    fontFamily: "'Mona Sans', Inter, system-ui, sans-serif",
                                     boxShadow: `0 20px 40px rgba(0,0,0,0.6), 0 0 20px ${t.dim}`,
                                     minWidth: "240px",
                                     position: "relative",
