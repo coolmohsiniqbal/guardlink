@@ -22,11 +22,11 @@ export default function PhoneMockup({ calloutStep = 0 }: { calloutStep?: number 
                 src="/images/guardlink-app.png"
                 alt="GuardLink App"
                 style={{
-                    width: "100%",
-                    maxWidth: "65%",
+                    height: "70vh",
+                    maxHeight: "560px",
+                    width: "auto",
                     aspectRatio: "9 / 18.5",
-                    borderRadius: "36px",
-                    overflow: "hidden",
+                    borderRadius: "28px",
                     zIndex: 10,
                     display: "block",
                     objectFit: "cover",
