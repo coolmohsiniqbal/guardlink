@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /* ══════════════════════════════════════════════════════════
    CHARACTER SET — alphanumerics + tactical symbols
    ══════════════════════════════════════════════════════════ */
-const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@!%^&*<>[]{}|~";
+const CHARS =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@!%^&*<>[]{}|~";
 
 function generateRandomString(length: number) {
     let result = "";
@@ -85,10 +86,10 @@ export function Icon({ className, ...rest }: React.SVGProps<SVGSVGElement>) {
    EVERVAULT CARD
    ══════════════════════════════════════════════════════════ */
 export function EvervaultCard({
-    children,
+    text,
     className,
 }: {
-    children?: React.ReactNode;
+    text?: ReactNode;
     className?: string;
 }) {
     const mouseX = useMotionValue(0);
@@ -108,7 +109,6 @@ export function EvervaultCard({
             };
             mouseX.set(e.clientX - left);
             mouseY.set(e.clientY - top);
-
             setRandomString(generateRandomString(1500));
         },
         [mouseX, mouseY]
@@ -119,7 +119,7 @@ export function EvervaultCard({
             ref={containerRef}
             onMouseMove={onMouseMove}
             className={cn(
-                "relative w-16 h-16 rounded-xl flex items-center justify-center overflow-hidden",
+                "relative w-full aspect-square rounded-xl flex items-center justify-center overflow-hidden",
                 className
             )}
             style={{ background: "#0F1510" }}
@@ -135,7 +135,7 @@ export function EvervaultCard({
                         backdropFilter: "blur(8px)",
                     }}
                 >
-                    {children}
+                    {text}
                 </div>
             </div>
         </div>

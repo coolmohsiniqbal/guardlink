@@ -1,40 +1,57 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { FEATURES } from "@/data/guardlinkData";
 import {
-    Map,
+    MapPin,
     Zap,
-    Calendar,
-    MessageSquare,
-    FileText,
-    Download,
+    Brain,
+    Radio,
+    ClipboardCheck,
+    Users,
 } from "lucide-react";
 import { EvervaultCard, Icon } from "@/components/ui/evervault-card";
 
 /* ══════════════════════════════════════════════════════════
-   ICON LOOKUP
+   FEATURE CARDS DATA
    ══════════════════════════════════════════════════════════ */
-const getIcon = (title: string) => {
-    const props = { className: "w-6 h-6", style: { color: "#22C55E" } };
-    switch (title) {
-        case "Live Guard Tracking":
-            return <Map {...props} />;
-        case "Instant Incident Reporting":
-            return <Zap {...props} />;
-        case "AI-Powered Shift Planning":
-            return <Calendar {...props} />;
-        case "Two-Way Communication":
-            return <MessageSquare {...props} />;
-        case "Compliance Dashboard":
-            return <FileText {...props} />;
-        case "Client Portal Access":
-            return <Download {...props} />;
-        default:
-            return <Map {...props} />;
-    }
-};
+const FEATURES = [
+    {
+        icon: MapPin,
+        heading: "Live Guard Tracking",
+        description:
+            "Real-time GPS map of every active officer across all zones.",
+    },
+    {
+        icon: Zap,
+        heading: "Instant Incident Reporting",
+        description:
+            "One-tap logging with photo, voice note and location capture.",
+    },
+    {
+        icon: Brain,
+        heading: "AI Shift Planning",
+        description:
+            "Smart rota scheduling built around your coverage needs.",
+    },
+    {
+        icon: Radio,
+        heading: "Two-Way Communication",
+        description:
+            "Push-to-talk voice notes and instant alerts across the network.",
+    },
+    {
+        icon: ClipboardCheck,
+        heading: "Compliance Dashboard",
+        description:
+            "SIA-ready audit trail with exportable reports on demand.",
+    },
+    {
+        icon: Users,
+        heading: "Client Portal Access",
+        description:
+            "Branded real-time reports accessible by your clients directly.",
+    },
+];
 
 /* ══════════════════════════════════════════════════════════
    FEATURE CARD
@@ -42,71 +59,44 @@ const getIcon = (title: string) => {
 function FeatureCard({
     feature,
 }: {
-    feature: { title: string; description: string };
+    feature: (typeof FEATURES)[number];
 }) {
     const [hovered, setHovered] = useState(false);
+    const LucideIcon = feature.icon;
 
     return (
-        <motion.div
-            className="relative p-8 rounded-xl overflow-visible cursor-default"
+        <div
+            className="relative flex flex-col items-start p-4 rounded-xl transition-all duration-300"
             style={{
                 background: "#0F1510",
-                border: "1px solid #1E2E22",
+                borderWidth: 1,
+                borderStyle: "solid",
+                borderColor: hovered ? "#22C55E" : "#1E2E22",
             }}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
-            animate={{
-                y: hovered ? -4 : 0,
-                borderColor: hovered ? "#22C55E" : "#1E2E22",
-                background: hovered ? "#162018" : "#0F1510",
-                boxShadow: hovered
-                    ? "0 0 24px rgba(34,197,94,0.12)"
-                    : "0 0 0px rgba(34,197,94,0)",
-            }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
         >
-            {/* ── Top sweep line ── */}
-            <motion.div
-                className="absolute top-0 left-0 w-full h-[2px] z-10"
-                style={{
-                    background: "#22C55E",
-                    transformOrigin: "left",
-                }}
-                animate={{ scaleX: hovered ? 1 : 0 }}
-                transition={{
-                    duration: hovered ? 0.4 : 0.25,
-                    ease: hovered ? "easeOut" : "easeIn",
-                }}
+            {/* Corner icons */}
+            <Icon className="absolute h-6 w-6 -top-3 -left-3 text-[#1E2E22]" />
+            <Icon className="absolute h-6 w-6 -bottom-3 -left-3 text-[#1E2E22]" />
+            <Icon className="absolute h-6 w-6 -top-3 -right-3 text-[#1E2E22]" />
+            <Icon className="absolute h-6 w-6 -bottom-3 -right-3 text-[#1E2E22]" />
+
+            {/* Evervault card with icon */}
+            <EvervaultCard
+                text={<LucideIcon className="h-6 w-6 text-[#22C55E]" />}
             />
 
-            {/* ── Corner icons ── */}
-            <Icon className="absolute -top-3 -left-3 w-6 h-6 text-[#1E2E22]" />
-            <Icon className="absolute -top-3 -right-3 w-6 h-6 text-[#1E2E22]" />
-            <Icon className="absolute -bottom-3 -left-3 w-6 h-6 text-[#1E2E22]" />
-            <Icon className="absolute -bottom-3 -right-3 w-6 h-6 text-[#1E2E22]" />
+            {/* Heading */}
+            <h3 className="text-[#E2E8F0] font-bold text-base mt-4">
+                {feature.heading}
+            </h3>
 
-            {/* ── Evervault icon card ── */}
-            <div className="mb-6">
-                <EvervaultCard>
-                    {getIcon(feature.title)}
-                </EvervaultCard>
-            </div>
-
-            {/* ── Title ── */}
-            <motion.h3
-                className="text-xl font-bold mb-3"
-                style={{ letterSpacing: "-0.02em" }}
-                animate={{ color: hovered ? "#FFFFFF" : "#E2E8F0" }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-            >
-                {feature.title}
-            </motion.h3>
-
-            {/* ── Description ── */}
-            <p className="text-steel text-sm leading-relaxed">
+            {/* Description */}
+            <p className="text-[#94A3B8] text-sm font-light mt-2 leading-relaxed">
                 {feature.description}
             </p>
-        </motion.div>
+        </div>
     );
 }
 
@@ -134,7 +124,7 @@ export default function FeaturesSection() {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {FEATURES.map((feature, idx) => (
                         <FeatureCard key={idx} feature={feature} />
                     ))}
