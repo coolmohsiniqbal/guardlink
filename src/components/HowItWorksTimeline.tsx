@@ -184,21 +184,28 @@ export default function HowItWorksTimeline() {
     const [calloutStep, setCalloutStep] = React.useState(0);
     const [calloutStep2, setCalloutStep2] = React.useState(0);
     const [hasEntered, setHasEntered] = React.useState(false);
+    const [introOpacity, setIntroOpacity] = React.useState(1);
 
     const { scrollYProgress } = useScroll({
         target: sectionRef,
         offset: ["start start", "end end"],
     });
 
-    /* Map overall scroll to active step + callout sub-progress */
+    /* Map overall scroll to intro fade + active step + callout sub-progress */
     useMotionValueEvent(scrollYProgress, "change", (v) => {
-        const adjusted = Math.max(0, Math.min(1, (v - 0.08) / 0.84));
+        /* Intro occupies 0–12% of scroll, then fades out */
+        const introFade = Math.max(0, 1 - v / 0.10);
+        setIntroOpacity(introFade);
+
+        /* Steps begin after intro phase (12%) */
+        const INTRO_END = 0.12;
+        const adjusted = Math.max(0, Math.min(1, (v - INTRO_END) / (1 - INTRO_END - 0.04)));
         const raw = adjusted * TOTAL;
         const idx = Math.min(TOTAL - 1, Math.floor(raw));
         setActiveIndex(idx);
 
-        /* Mark section as entered once user starts scrolling into it */
-        if (v > 0.02 && !hasEntered) setHasEntered(true);
+        /* Mark section as entered once intro fades away */
+        if (v > INTRO_END && !hasEntered) setHasEntered(true);
 
         /* Callout appears partway into step 1 */
         if (idx === 0) {
@@ -220,26 +227,7 @@ export default function HowItWorksTimeline() {
             style={{ background: "#080C0A" }}
             className="relative w-screen -ml-[calc((100vw-100%)/2)]"
         >
-            {/* ── Intro header ── */}
-            <div className="pt-40 pb-16 px-6 text-center">
-                <h2
-                    className="text-4xl md:text-6xl mb-4"
-                    style={{
-                        color: "#ffffff",
-                        fontWeight: 700,
-                        letterSpacing: "-0.04em",
-                        lineHeight: 1.1,
-                    }}
-                >
-                    From Incident to Arrest
-                </h2>
-                <p
-                    className="text-lg mt-4 max-w-lg mx-auto"
-                    style={{ color: "rgba(255,255,255,0.5)" }}
-                >
-                    See how GuardLink connects every officer on the ground.
-                </p>
-            </div>
+            {/* Intro header is now inside the sticky scroll section */}
 
             {/* ── MOBILE layout ── */}
             <div className="md:hidden px-0 pb-24">
@@ -252,9 +240,48 @@ export default function HowItWorksTimeline() {
             <div
                 ref={sectionRef}
                 className="hidden md:block relative"
-                style={{ height: "500vh" }}
+                style={{ height: "600vh" }}
             >
-                <div className="sticky top-0 h-screen w-full flex">
+                <div className="sticky top-0 h-screen w-full overflow-hidden">
+                    {/* ── Full-screen intro hero — fades out on scroll ── */}
+                    <div
+                        className="absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-none"
+                        style={{
+                            opacity: introOpacity,
+                            transform: `translateY(${(1 - introOpacity) * -40}px)`,
+                            transition: "transform 0.1s ease-out",
+                        }}
+                    >
+                        <h2
+                            style={{
+                                color: "#ffffff",
+                                fontWeight: 700,
+                                letterSpacing: "-0.04em",
+                                lineHeight: 1.05,
+                                fontSize: "clamp(48px, 7vw, 96px)",
+                                textAlign: "center",
+                                maxWidth: "900px",
+                                padding: "0 24px",
+                            }}
+                        >
+                            From Incident to Arrest
+                        </h2>
+                        <p
+                            style={{
+                                color: "rgba(255,255,255,0.5)",
+                                fontSize: "clamp(16px, 1.5vw, 22px)",
+                                marginTop: "20px",
+                                textAlign: "center",
+                                maxWidth: "500px",
+                                padding: "0 24px",
+                            }}
+                        >
+                            See how GuardLink connects every officer on the ground.
+                        </p>
+                    </div>
+
+                    {/* ── Timeline columns ── */}
+                    <div className="w-full h-full flex" style={{ opacity: hasEntered ? 1 : 0, transition: "opacity 0.6s ease-out" }}>
                     {/* ════════ LEFT COLUMN ════════ */}
                     <div
                         className="w-1/2 h-full flex items-start relative overflow-hidden transition-all duration-[600ms] ease-in-out"
@@ -451,6 +478,7 @@ export default function HowItWorksTimeline() {
                                 }}
                             />
                         </div>
+                    </div>
                     </div>
                 </div>
             </div>
