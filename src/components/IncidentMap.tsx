@@ -154,10 +154,19 @@ const createMarker = (type: keyof typeof CFG, direction: "above" | "below") => {
 const POPUP_THRESHOLDS = [0.56, 0.60, 0.64, 0.68];
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
-    const [isClient, setIsClient] = useState(false);
+    const [mapReady, setMapReady] = useState(false);
     const [popupCount, setPopupCount] = useState(0);
     const markerRefs = useRef<(L.Marker | null)[]>([]);
-    useEffect(() => { setIsClient(true); }, []);
+    const mapKeyRef = useRef(Date.now());
+
+    /* Wait for client-side mount AND ensure DOM is ready */
+    useEffect(() => {
+        const timer = setTimeout(() => setMapReady(true), 50);
+        return () => {
+            clearTimeout(timer);
+            setMapReady(false);
+        };
+    }, []);
 
     const mapCenter: [number, number] = [51.5145, -0.1430];
     const mapOpacity = useTransform(scrollYProgress, [0.40, 0.417, 0.48], [0, 0, 1]);
@@ -172,11 +181,11 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
         setPopupCount((prev) => Math.max(prev, count));
     }, []));
 
-    if (!isClient) return null;
+    if (!mapReady) return null;
 
     return (
         <motion.div style={{ opacity: mapOpacity, y: mapY }} className="absolute inset-0 z-0 bg-base">
-            <MapContainer center={mapCenter} zoom={15} scrollWheelZoom={false} className="w-full h-full" zoomControl={false}>
+            <MapContainer key={mapKeyRef.current} center={mapCenter} zoom={15} scrollWheelZoom={false} className="w-full h-full" zoomControl={false}>
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                 <MapController />
                 <StaggeredPopups markerRefs={markerRefs} popupCount={popupCount} />
