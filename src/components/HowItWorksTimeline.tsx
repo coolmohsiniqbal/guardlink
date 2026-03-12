@@ -193,13 +193,10 @@ export default function HowItWorksTimeline() {
         const idx = Math.min(TOTAL - 1, Math.floor(raw));
         setActiveIndex(idx);
 
-        /* Callout sub-steps within step 1 (idx 0): stagger 3 waves */
+        /* Callout appears partway into step 1 */
         if (idx === 0) {
-            const stepLocal = raw - Math.floor(raw); // 0→1 within step
-            if (stepLocal > 0.6) setCalloutStep(3);
-            else if (stepLocal > 0.35) setCalloutStep(2);
-            else if (stepLocal > 0.15) setCalloutStep(1);
-            else setCalloutStep(0);
+            const stepLocal = raw - Math.floor(raw);
+            setCalloutStep(stepLocal > 0.2 ? 1 : 0);
         }
     });
 
