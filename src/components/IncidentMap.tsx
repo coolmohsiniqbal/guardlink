@@ -132,13 +132,13 @@ const createMarker = (type: keyof typeof CFG, direction: "above" | "below") => {
 
 /*
  * SCROLL TIMELINE:
- * 0.40–0.48  → Map fades in
- * 0.48       → All 3 icons appear with pulse (no popovers yet)
- * 0.56       → 1st popover opens (Fire — with image)
- * 0.62       → 2nd popover opens (Armed Person)
- * 0.68       → 3rd popover opens (Suspect Vehicle)
+ * 0.71–0.78  → Map fades in (~170 frames play before map appears)
+ * 0.78       → All 3 icons appear with pulse (no popovers yet)
+ * 0.82       → 1st popover opens (Fire — with image)
+ * 0.87       → 2nd popover opens (Armed Person)
+ * 0.92       → 3rd popover opens (Suspect Vehicle)
  */
-const POPUP_THRESHOLDS = [0.56, 0.62, 0.68];
+const POPUP_THRESHOLDS = [0.82, 0.87, 0.92];
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [mapReady, setMapReady] = useState(false);
@@ -156,8 +156,8 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     }, []);
 
     const mapCenter: [number, number] = [51.5145, -0.1430];
-    const mapOpacity = useTransform(scrollYProgress, [0.40, 0.417, 0.48], [0, 0, 1]);
-    const mapY = useTransform(scrollYProgress, [0.40, 0.417, 0.48], [80, 80, 0]);
+    const mapOpacity = useTransform(scrollYProgress, [0.71, 0.73, 0.78], [0, 0, 1]);
+    const mapY = useTransform(scrollYProgress, [0.71, 0.73, 0.78], [80, 80, 0]);
 
     /* Phase 2: open popovers one by one */
     useMotionValueEvent(scrollYProgress, "change", useCallback((v: number) => {
