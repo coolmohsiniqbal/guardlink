@@ -71,15 +71,15 @@ export default function Navbar() {
             >
                 <motion.nav
                     animate={{
-                        marginTop: scrolled ? 8 : 0,
-                        maxWidth: scrolled ? 1200 : 99999,
+                        marginTop: scrolled ? 8 : 16,
+                        maxWidth: scrolled ? 1200 : 860,
                     }}
                     transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
                     className={`
-            w-full pointer-events-auto transition-all duration-300
+            w-full pointer-events-auto transition-all duration-300 rounded-xl border
             ${scrolled
-                            ? "mx-4 rounded-xl border border-border bg-base/60 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
-                            : "bg-transparent border-transparent"
+                            ? "mx-4 border-border bg-base/60 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)]"
+                            : "mx-4 border-white/[0.06] bg-base/40 backdrop-blur-xl"
                         }
           `}
                 >
