@@ -8,6 +8,7 @@ import {
     useMotionValueEvent,
 } from "framer-motion";
 import PhoneMockup from "./PhoneMockup";
+import PhoneMockupAlert from "./PhoneMockupAlert";
 
 /* ══════════════════════════════════════════════════════════
    COLOUR SYSTEM
@@ -180,6 +181,7 @@ export default function HowItWorksTimeline() {
     const sectionRef = useRef<HTMLDivElement>(null);
     const [activeIndex, setActiveIndex] = React.useState(0);
     const [calloutStep, setCalloutStep] = React.useState(0);
+    const [calloutStep2, setCalloutStep2] = React.useState(0);
 
     const { scrollYProgress } = useScroll({
         target: sectionRef,
@@ -197,6 +199,11 @@ export default function HowItWorksTimeline() {
         if (idx === 0) {
             const stepLocal = raw - Math.floor(raw);
             setCalloutStep(stepLocal > 0.2 ? 1 : 0);
+        }
+        /* Callout appears partway into step 2 */
+        if (idx === 1) {
+            const stepLocal = raw - Math.floor(raw);
+            setCalloutStep2(stepLocal > 0.2 ? 1 : 0);
         }
     });
 
@@ -337,17 +344,30 @@ export default function HowItWorksTimeline() {
                             <PhoneMockup calloutStep={calloutStep} />
                         </div>
 
-                        {/* ── Steps 2–4: Image container ── */}
+                        {/* ── Step 2: PhoneMockupAlert with callouts ── */}
+                        <div
+                            className="absolute inset-0 flex items-center justify-center transition-all duration-[600ms] ease-in-out pt-[40px] pb-8 pl-6 pr-16"
+                            style={{
+                                opacity: activeIndex === 1 ? 1 : 0,
+                                transform: activeIndex === 1 ? "translateY(0)" : activeIndex < 1 ? "translateY(8%)" : "translateY(-8%)",
+                                zIndex: activeIndex === 1 ? 3 : 1,
+                                pointerEvents: activeIndex === 1 ? "auto" : "none",
+                            }}
+                        >
+                            <PhoneMockupAlert calloutStep={calloutStep2} />
+                        </div>
+
+                        {/* ── Steps 3–4: Image container ── */}
                         <div
                             className="relative w-full h-[calc(100vh-16rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
                             style={{
                                 boxShadow: `0 0 40px ${c.glow}, 0 8px 32px rgba(0,0,0,0.4)`,
-                                opacity: activeIndex > 0 ? 1 : 0,
+                                opacity: activeIndex > 1 ? 1 : 0,
                             }}
                         >
-                            {/* Image layers — crossfade + slide (steps 2-4 only) */}
+                            {/* Image layers — crossfade + slide (steps 3-4 only) */}
                             {STEPS.map((step, i) => {
-                                if (i === 0) return null; // Step 1 uses PhoneMockup
+                                if (i <= 1) return null; // Steps 1-2 use phone mockups
                                 const isActive = i === activeIndex;
                                 const isPast = i < activeIndex;
 
