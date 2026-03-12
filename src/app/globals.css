@@ -1,5 +1,14 @@
 @import "tailwindcss";
-@import "@fontsource-variable/mona-sans/wdth.css";
+
+/* ── Mona Sans — self-hosted variable font (weight + width axes) ── */
+@font-face {
+  font-family: "Mona Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  src: url("/fonts/Mona-Sans.woff2") format("woff2");
+}
 
 @theme {
   /* ── Base ── */
@@ -37,8 +46,8 @@
   --color-neutral-slate: #0F1510;
 
   /* ── Typography ── */
-  --font-sans: "Mona Sans Variable", var(--font-inter), sans-serif;
-  --font-heading: "Mona Sans Variable", var(--font-inter), sans-serif;
+  --font-sans: "Mona Sans", var(--font-inter), sans-serif;
+  --font-heading: "Mona Sans", var(--font-inter), sans-serif;
   --font-mono: "Share Tech Mono", "JetBrains Mono", monospace;
   --font-tac: "Rajdhani", "Inter", sans-serif;
 }
