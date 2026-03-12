@@ -22,16 +22,12 @@ export default function PhoneMockup({ calloutStep = 0 }: { calloutStep?: number 
             <div
                 style={{
                     position: "relative",
-                    width: "260px",
+                    width: "100%",
                     maxWidth: "65%",
-                    aspectRatio: "9 / 19.5",
+                    aspectRatio: "9 / 18.5",
                     borderRadius: "36px",
-                    border: "3px solid #1a1a1a",
                     overflow: "hidden",
-                    boxShadow:
-                        "0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.03)",
                     zIndex: 10,
-                    background: "#000",
                 }}
             >
                 {/* The actual app screenshot */}
