@@ -22,27 +22,27 @@ interface StepColour {
 const COLOURS: StepColour[] = [
     {
         accent: "#DC2626",
-        glow: "rgba(220,38,38,0.08)",
-        tint: "rgba(220,38,38,0.15)",
-        iconBg: "rgba(220,38,38,0.12)",
+        glow: "rgba(220,38,38,0.14)",
+        tint: "rgba(220,38,38,0.28)",
+        iconBg: "rgba(220,38,38,0.20)",
     },
     {
         accent: "#D97706",
-        glow: "rgba(217,119,6,0.08)",
-        tint: "rgba(217,119,6,0.15)",
-        iconBg: "rgba(217,119,6,0.12)",
+        glow: "rgba(217,119,6,0.14)",
+        tint: "rgba(217,119,6,0.28)",
+        iconBg: "rgba(217,119,6,0.20)",
     },
     {
         accent: "#1D4ED8",
-        glow: "rgba(29,78,216,0.08)",
-        tint: "rgba(29,78,216,0.15)",
-        iconBg: "rgba(29,78,216,0.12)",
+        glow: "rgba(29,78,216,0.14)",
+        tint: "rgba(29,78,216,0.28)",
+        iconBg: "rgba(29,78,216,0.20)",
     },
     {
         accent: "#22C55E",
-        glow: "rgba(34,197,94,0.08)",
-        tint: "rgba(34,197,94,0.15)",
-        iconBg: "rgba(34,197,94,0.12)",
+        glow: "rgba(34,197,94,0.14)",
+        tint: "rgba(34,197,94,0.28)",
+        iconBg: "rgba(34,197,94,0.20)",
     },
 ];
 
