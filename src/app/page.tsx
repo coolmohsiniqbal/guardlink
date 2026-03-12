@@ -13,6 +13,7 @@ import FeaturesSection from "@/components/FeaturesSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import PricingSection from "@/components/PricingSection";
 import CTASection from "@/components/CTASection";
+import RequestDemoSection from "@/components/ui/RequestDemoForm";
 import Footer from "@/components/Footer";
 import dynamic from "next/dynamic";
 
@@ -84,6 +85,7 @@ export default function Home() {
         <FeaturesSection />
         <HowItWorksSection />
         <PricingSection />
+        <RequestDemoSection />
         <CTASection />
         <Footer />
       </div>
