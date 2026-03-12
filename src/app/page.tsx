@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import GuardScrollCanvas from "@/components/GuardScrollCanvas";
 import GuardHUD from "@/components/GuardHUD";
 import HowItWorksTimeline from "@/components/HowItWorksTimeline";
+import IncidentScrollFX from "@/components/IncidentScrollFX";
 import IncidentDashboard from "@/components/IncidentDashboard";
 import FeaturesSection from "@/components/FeaturesSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
@@ -52,6 +53,7 @@ export default function Home() {
       {/* Post-sequence content */}
       <div className="relative z-20 bg-base shadow-[0_-20px_50px_rgba(8,12,10,1)]">
         <HowItWorksTimeline />
+        <IncidentScrollFX />
         <IncidentDashboard />
         <FeaturesSection />
         <HowItWorksSection />
