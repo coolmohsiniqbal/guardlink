@@ -161,10 +161,10 @@ export default function Navbar() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -6 }}
                                 transition={{ duration: 0.2, ease: "easeOut" }}
-                                className="absolute left-0 right-0 top-full mt-1 mx-0 rounded-b-xl border-t border-border bg-base/90 backdrop-blur-xl shadow-[0_24px_48px_rgba(0,0,0,0.7)] overflow-hidden"
+                                className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-full max-w-[800px] rounded-xl border border-border bg-[#080C0A] shadow-[0_24px_48px_rgba(0,0,0,0.9)] overflow-hidden"
                                 onMouseEnter={() => setActiveMenu(activeMenu)}
                             >
-                                <div className="max-w-5xl mx-auto px-8 py-8 grid grid-cols-2 gap-8">
+                                <div className="mx-auto px-8 py-8 grid grid-cols-2 gap-8">
                                     {MEGA_MENUS[activeMenu].sections.map((section) => (
                                         <div key={section.title}>
                                             <p className="text-xs font-semibold uppercase tracking-widest text-steel/50 mb-4">{section.title}</p>

@@ -22,7 +22,7 @@ function MapController() {
     return null;
 }
 
-/* ── Open popups one at a time ── */
+/* ── Open/Close popups based on scroll ── */
 function StaggeredPopups({
     markerRefs,
     popupCount,
@@ -34,36 +34,46 @@ function StaggeredPopups({
     const prevCount = useRef(0);
 
     useEffect(() => {
+        // Gained a popup (scrolling down)
         if (popupCount > prevCount.current) {
-            const idx = popupCount - 1;
-            const m = markerRefs.current[idx];
-            if (m) setTimeout(() => m.openPopup(), 100);
-            prevCount.current = popupCount;
+            for (let i = prevCount.current; i < popupCount; i++) {
+                const m = markerRefs.current[i];
+                if (m) setTimeout(() => m.openPopup(), (i - prevCount.current) * 100);
+            }
+        } 
+        // Lost a popup (scrolling up)
+        else if (popupCount < prevCount.current) {
+            for (let i = prevCount.current - 1; i >= popupCount; i--) {
+                const m = markerRefs.current[i];
+                if (m) m.closePopup();
+            }
         }
+        prevCount.current = popupCount;
     }, [popupCount, map, markerRefs]);
 
     return null;
 }
 
 /* ── Alert data — 3 incidents spread far apart across the map ── */
+/* ── Alert data — 3 incidents spread widely across the map ── */
 const ALERTS = [
     {
         id: 1,
         type: "Fire" as const,
-        pos: [51.5195, -0.1570] as [number, number],
-        location: "Oxford Circus Station",
+        pos: [51.5390, -0.1426] as [number, number],
+        location: "Camden Town",
         time: "2 min ago",
         severity: "Critical",
         officer: "SIERRA-91",
         desc: "Smoke detected in ventilation shaft B. Fire brigade en route. All platforms evacuated.",
-        image: "https://images.unsplash.com/photo-1486551937199-baf066858de7?w=400&h=160&fit=crop&crop=center&q=80",
+        image: null,
         popupDirection: "above" as "above" | "below",
     },
     {
         id: 2,
         type: "Suspect Vehicle" as const,
-        pos: [51.5100, -0.1280] as [number, number],
-        location: "Great Portland Street",
+        pos: [51.5154, -0.0910] as [number, number],
+        location: "City of London - Bank",
         time: "6 min ago",
         severity: "High",
         officer: "FOXTROT-33",
@@ -74,12 +84,12 @@ const ALERTS = [
     {
         id: 3,
         type: "Armed Person" as const,
-        pos: [51.5145, -0.1430] as [number, number],
-        location: "Regent Street — South",
+        pos: [51.4934, -0.1742] as [number, number],
+        location: "South Kensington",
         time: "11 min ago",
         severity: "Critical",
         officer: "BRAVO-12",
-        desc: "Armed individual reported near Piccadilly junction. Armed response unit deployed.",
+        desc: "Armed individual reported near museum entrance. Armed response unit deployed.",
         image: null,
         popupDirection: "above" as const,
     },
@@ -132,15 +142,17 @@ const createMarker = (type: keyof typeof CFG, direction: "above" | "below") => {
 };
 
 /*
- * SCROLL TIMELINE:
- * 0.67–0.74  → Map fades in
- * 0.74       → 1st marker appears (Fire)
- * 0.78       → 1st popup opens + 2nd marker appears (Suspect Vehicle)
- * 0.84       → 2nd popup opens + 3rd marker appears (Armed Person)
- * 0.90       → 3rd popup opens
+ * SCROLL TIMELINE (Adjusted for 800vh container):
+ * 0.55–0.65  → Map fades in slowly
+ * 0.68       → 1st marker appears
+ * 0.70       → 1st popup opens
+ * 0.74       → 2nd marker appears
+ * 0.76       → 2nd popup opens
+ * 0.80       → 3rd marker appears
+ * 0.82       → 3rd popup opens
  */
-const MARKER_THRESHOLDS = [0.74, 0.78, 0.84];
-const POPUP_THRESHOLDS = [0.78, 0.84, 0.90];
+const MARKER_THRESHOLDS = [0.68, 0.74, 0.80];
+const POPUP_THRESHOLDS = [0.70, 0.76, 0.82];
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [mapReady, setMapReady] = useState(false);
@@ -158,9 +170,9 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
         };
     }, []);
 
-    const mapCenter: [number, number] = [51.5145, -0.1430];
-    const mapOpacity = useTransform(scrollYProgress, [0.67, 0.69, 0.74], [0, 0, 1]);
-    const mapY = useTransform(scrollYProgress, [0.67, 0.69, 0.74], [80, 80, 0]);
+    const mapCenter: [number, number] = [51.5120, -0.1300]; // Shifted to encompass the wider spread
+    const mapOpacity = useTransform(scrollYProgress, [0.55, 0.65], [0, 1]);
+    const mapY = useTransform(scrollYProgress, [0.55, 0.65], [80, 0]);
 
     /* Show markers and popups one by one on scroll */
     useMotionValueEvent(scrollYProgress, "change", useCallback((v: number) => {
@@ -176,14 +188,14 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
         for (let i = 0; i < POPUP_THRESHOLDS.length; i++) {
             if (v >= POPUP_THRESHOLDS[i]) pCount = i + 1;
         }
-        setPopupCount((prev) => Math.max(prev, pCount));
+        setPopupCount(pCount); // Removed Math.max so it can scroll backwards
     }, []));
 
     if (!mapReady) return null;
 
     return (
         <motion.div style={{ opacity: mapOpacity, y: mapY }} className="absolute inset-0 z-0 bg-base">
-            <MapContainer key={mapKeyRef.current} center={mapCenter} zoom={14} scrollWheelZoom={false} className="w-full h-full" zoomControl={false} attributionControl={false}>
+            <MapContainer key={mapKeyRef.current} center={mapCenter} zoom={13} scrollWheelZoom={false} className="w-full h-full" zoomControl={false} attributionControl={false}>
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                 <MapController />
                 <StaggeredPopups markerRefs={markerRefs} popupCount={popupCount} />
@@ -220,25 +232,7 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                     minWidth: "240px",
                                     position: "relative",
                                 }}>
-                                    {/* ── Close button ── */}
-                                    <button
-                                        onClick={(e) => {
-                                            const popup = (e.currentTarget as HTMLElement).closest(".leaflet-popup");
-                                            if (popup) (popup as HTMLElement).style.display = "none";
-                                        }}
-                                        style={{
-                                            position: "absolute", top: a.image ? "128px" : "10px", right: "10px", zIndex: 10,
-                                            width: "24px", height: "24px", borderRadius: "50%",
-                                            background: "rgba(8,12,10,0.6)", border: "1px solid #1E2E22",
-                                            display: "flex", alignItems: "center", justifyContent: "center",
-                                            cursor: "pointer", backdropFilter: "blur(4px)",
-                                            transition: "all 0.15s ease",
-                                        }}
-                                        onMouseOver={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(30,46,34,0.8)"; }}
-                                        onMouseOut={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(8,12,10,0.6)"; }}
-                                    >
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-                                    </button>
+                                    {/* ── Close button removed ── */}
 
                                     {/* ── Image (only for incidents with image) ── */}
                                     {a.image && (
@@ -305,13 +299,6 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                                 <div style={{ fontSize: "13px", fontWeight: 700, color: "#E2E8F0", letterSpacing: "-0.01em" }}>{a.type}</div>
                                                 <div style={{ fontSize: "11px", color: "#94A3B8", marginTop: "1px" }}>{a.location}</div>
                                             </div>
-                                        </div>
-                                        <div style={{
-                                            padding: "3px 8px", borderRadius: "20px", fontSize: "10px",
-                                            fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em",
-                                            background: s.bg, color: s.txt,
-                                        }}>
-                                            {a.severity}
                                         </div>
                                     </div>
 

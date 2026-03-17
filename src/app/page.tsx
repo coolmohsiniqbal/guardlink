@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { useScroll } from "framer-motion";
+import { useScroll, useTransform } from "framer-motion";
 
 import Navbar from "@/components/Navbar";
 import { DemoModalProvider } from "@/components/BookDemoModal";
@@ -9,11 +9,13 @@ import GuardScrollCanvas from "@/components/GuardScrollCanvas";
 import GuardHUD from "@/components/GuardHUD";
 import HowItWorksTimeline from "@/components/HowItWorksTimeline";
 import IncidentDashboard from "@/components/IncidentDashboard";
+import FeaturesTabSection from "@/components/FeaturesTabSection";
 import FeaturesSection from "@/components/FeaturesSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import PricingSection from "@/components/PricingSection";
 import CTASection from "@/components/CTASection";
 import Footer from "@/components/Footer";
+import CommandCenter from "@/components/CommandCenter";
 import dynamic from "next/dynamic";
 
 const IncidentMap = dynamic(
@@ -29,18 +31,20 @@ export default function Home() {
     offset: ["start start", "end end"]
   });
 
+  const canvasProgress = useTransform(scrollYProgress, [0, 0.5], [0, 1]);
+
   return (
     <DemoModalProvider>
     <main className="bg-base min-h-screen text-white-soft selection:bg-green-bright/30 selection:text-white">
 
       <Navbar />
 
-      {/* Hero Scroll Sequence — 500vh */}
-      <section ref={containerRef} className="h-[500vh] relative">
+      {/* Hero Scroll Sequence — 800vh */}
+      <section ref={containerRef} className="h-[800vh] relative">
         <div className="sticky top-0 h-screen w-full overflow-hidden hero-gradient">
           <GuardScrollCanvas
-            scrollYProgress={scrollYProgress}
-            totalFrames={240}
+            scrollYProgress={canvasProgress}
+            totalFrames={260}
             imageFolderPath="/images/guardlink-sequence/"
           />
           <IncidentMap scrollYProgress={scrollYProgress} />
@@ -50,7 +54,7 @@ export default function Home() {
           <div
             className="absolute inset-0 pointer-events-none z-[4]"
             style={{
-              background: "rgba(8,12,10,0.35)",
+              background: "rgba(8,12,10,0.15)",
             }}
           />
 
@@ -80,8 +84,8 @@ export default function Home() {
       {/* Post-sequence content */}
       <div className="relative z-20 bg-base shadow-[0_-20px_50px_rgba(8,12,10,1)]">
         <HowItWorksTimeline />
-        <IncidentDashboard />
-        <FeaturesSection />
+        <CommandCenter />
+        <FeaturesTabSection />
         <HowItWorksSection />
         <PricingSection />
         <CTASection />

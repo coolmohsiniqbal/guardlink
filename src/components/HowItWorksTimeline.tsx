@@ -89,7 +89,7 @@ const STEPS: Step[] = [
         description:
             "Swift arrest made using real-time intelligence shared across the GuardLink network between officers on the ground.",
         image:
-            "https://images.unsplash.com/photo-1453873531674-2151bcd01707?w=1200",
+            "https://images.unsplash.com/photo-1613051341079-01c872c28c28?w=1200",
     },
 ];
 

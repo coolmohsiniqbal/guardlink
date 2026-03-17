@@ -89,6 +89,91 @@ function FieldRow({
 }
 
 /* ══════════════════════════════════════════════════════════
+   PHONE FIELD — UK flag + fixed +44 prefix
+   ══════════════════════════════════════════════════════════ */
+function PhoneFieldUK({
+    value,
+    onChange,
+    error,
+}: {
+    value: string;
+    onChange: (v: string) => void;
+    error?: string;
+}) {
+    const [focused, setFocused] = useState(false);
+
+    return (
+        <div>
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0px",
+                    background: "#0F1510",
+                    borderRadius: "10px",
+                    border: `1px solid ${error ? "rgba(239,68,68,0.4)" : focused ? "#22C55E" : "#1E2E22"}`,
+                    padding: "0 16px",
+                    height: "48px",
+                    transition: "border-color 0.2s, box-shadow 0.2s",
+                    boxShadow: focused ? "0 0 0 3px rgba(34,197,94,0.08)" : "none",
+                }}
+            >
+                <Phone size={18} style={{ color: "#22C55E", flexShrink: 0 }} />
+                {/* UK Flag + prefix — non-editable */}
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        marginLeft: "12px",
+                        paddingRight: "10px",
+                        borderRight: "1px solid #1E2E22",
+                        flexShrink: 0,
+                        userSelect: "none",
+                    }}
+                >
+                    <span style={{ fontSize: "16px", lineHeight: 1 }}>🇬🇧</span>
+                    <span
+                        style={{
+                            fontFamily: "'DM Sans', system-ui, sans-serif",
+                            fontSize: "14px",
+                            color: "#94A3B8",
+                            fontWeight: 500,
+                        }}
+                    >
+                        +44
+                    </span>
+                </div>
+                <input
+                    type="tel"
+                    placeholder="7700 900123"
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
+                    style={{
+                        flex: 1,
+                        background: "transparent",
+                        border: "none",
+                        outline: "none",
+                        fontSize: "14px",
+                        fontFamily: "'DM Sans', system-ui, sans-serif",
+                        color: "#E2E8F0",
+                        caretColor: "#22C55E",
+                        paddingLeft: "10px",
+                    }}
+                />
+            </div>
+            {error && (
+                <p style={{ fontSize: "12px", color: "#EF4444", marginTop: "4px", marginLeft: "4px", fontFamily: "'DM Sans', system-ui, sans-serif" }}>
+                    {error}
+                </p>
+            )}
+        </div>
+    );
+}
+
+/* ══════════════════════════════════════════════════════════
    MODAL — two-column: form left, image right
    ══════════════════════════════════════════════════════════ */
 function BookDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
@@ -171,7 +256,7 @@ function BookDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                     >
                         {/* ════════ LEFT SIDE — Form ════════ */}
                         <div style={{ padding: "36px" }}>
-                            {/* Close button (visible on mobile where image is hidden) */}
+                            {/* Close button — solid dark bg so it's visible over light images */}
                             <button
                                 onClick={handleClose}
                                 style={{
@@ -184,20 +269,22 @@ function BookDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                                     alignItems: "center",
                                     justifyContent: "center",
                                     borderRadius: "8px",
-                                    background: "rgba(255,255,255,0.04)",
-                                    border: "1px solid rgba(255,255,255,0.06)",
+                                    background: "rgba(13,18,16,0.85)",
+                                    backdropFilter: "blur(8px)",
+                                    WebkitBackdropFilter: "blur(8px)",
+                                    border: "1px solid rgba(255,255,255,0.1)",
                                     cursor: "pointer",
-                                    color: "rgba(255,255,255,0.4)",
+                                    color: "rgba(255,255,255,0.7)",
                                     transition: "all 0.15s",
                                     zIndex: 20,
                                 }}
                                 onMouseEnter={(e) => {
                                     e.currentTarget.style.color = "#ffffff";
-                                    e.currentTarget.style.background = "rgba(255,255,255,0.08)";
+                                    e.currentTarget.style.background = "rgba(13,18,16,0.95)";
                                 }}
                                 onMouseLeave={(e) => {
-                                    e.currentTarget.style.color = "rgba(255,255,255,0.4)";
-                                    e.currentTarget.style.background = "rgba(255,255,255,0.04)";
+                                    e.currentTarget.style.color = "rgba(255,255,255,0.7)";
+                                    e.currentTarget.style.background = "rgba(13,18,16,0.85)";
                                 }}
                             >
                                 <X size={16} />
@@ -257,10 +344,8 @@ function BookDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                                                 onChange={setEmail}
                                                 error={errors.email}
                                             />
-                                            <FieldRow
-                                                icon={<Phone size={18} style={{ color: "#22C55E", flexShrink: 0 }} />}
-                                                placeholder="Contact number"
-                                                type="tel"
+                                            {/* Phone field with fixed UK prefix */}
+                                            <PhoneFieldUK
                                                 value={phone}
                                                 onChange={setPhone}
                                                 error={errors.phone}
@@ -356,8 +441,8 @@ function BookDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                         >
                             {/* Background image */}
                             <img
-                                src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1200"
-                                alt="Aerial view of London streets"
+                                src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200"
+                                alt="Aerial view of London cityscape with Tower Bridge"
                                 style={{
                                     width: "100%",
                                     height: "100%",
@@ -387,12 +472,12 @@ function BookDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                                 }}
                             />
 
-                            {/* Network pill — top right */}
+                            {/* Network pill — top left */}
                             <div
                                 style={{
                                     position: "absolute",
                                     top: "16px",
-                                    right: "16px",
+                                    left: "16px",
                                     background: "#0F1510",
                                     border: "1px solid #1E2E22",
                                     borderRadius: "9999px",

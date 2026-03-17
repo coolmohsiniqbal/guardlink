@@ -22,7 +22,7 @@ export const HUD_DATA = {
         },
         phase4: {
             // 90%–100% (Arrival)
-            title: "Deploy GuardLink on your streets.",
+            title: "Deploy GuardLink on your sites.",
         }
     }
 };

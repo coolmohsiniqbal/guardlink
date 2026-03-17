@@ -3,32 +3,35 @@
 import React from "react";
 import { motion, MotionValue, useTransform } from "framer-motion";
 import { HUD_DATA } from "@/data/guardlinkData";
+import { useDemoModal } from "./BookDemoModal";
 
 interface GuardHUDProps {
     scrollYProgress: MotionValue<number>;
 }
 
 export default function GuardHUD({ scrollYProgress }: GuardHUDProps) {
+    const { open: openDemoModal } = useDemoModal();
 
-    // --- PHASE 1: Guard POV (0% - 25%) ---
-    const p1Opacity = useTransform(scrollYProgress, [0, 0.2, 0.25], [1, 1, 0]);
-    const p1Y = useTransform(scrollYProgress, [0.15, 0.25], [0, -40]);
+    // --- PHASE 1: Guard POV (0% - 15%) ---
+    const p1Opacity = useTransform(scrollYProgress, [0, 0.1, 0.15], [1, 1, 0]);
+    const p1Y = useTransform(scrollYProgress, [0.05, 0.15], [0, -40]);
 
-    // --- PHASE 2: Tactical Readout (25% - 60%) ---
-    const p2Opacity = useTransform(scrollYProgress, [0.22, 0.28, 0.55, 0.6], [0, 1, 1, 0]);
-    const p2Scale = useTransform(scrollYProgress, [0.22, 0.28], [0.95, 1]);
+    // --- PHASE 2: Tactical Readout (15% - 50%) ---
+    const p2Opacity = useTransform(scrollYProgress, [0.12, 0.18, 0.48, 0.52], [0, 1, 1, 0]);
+    const p2Scale = useTransform(scrollYProgress, [0.12, 0.18], [0.95, 1]);
 
-    // --- PHASE 3: Aerial Rise (60% - 90%) ---
-    const p3Opacity = useTransform(scrollYProgress, [0.58, 0.65, 0.85, 0.9], [0, 1, 1, 0]);
+    // --- PHASE 3: Aerial Rise (50% - 88%) ---
+    const p3Opacity = useTransform(scrollYProgress, [0.55, 0.60, 0.85, 0.88], [0, 1, 1, 0]);
 
     // --- PHASE 4: Command View (90% - 100%) ---
-    const p4Opacity = useTransform(scrollYProgress, [0.88, 0.95, 1], [0, 1, 1]);
-    const p4Y = useTransform(scrollYProgress, [0.88, 0.95], [20, 0]);
+    const p4Opacity = useTransform(scrollYProgress, [0.90, 0.95, 1], [0, 1, 1]);
+    const p4Y = useTransform(scrollYProgress, [0.90, 0.95], [20, 0]);
 
-    // Global HUD Frame Counter (0 to 240 string)
-    const frameCounter = useTransform(scrollYProgress, (latest) => {
-        const frame = Math.floor(latest * 239) + 1;
-        return `FRAME ${frame.toString().padStart(3, '0')} / 240`;
+    // Global HUD Frame Counter
+    const frameRaw = useTransform(scrollYProgress, [0, 0.5], [1, 260]);
+    const frameCounter = useTransform(frameRaw, (latest) => {
+        const frame = Math.min(260, Math.max(1, Math.floor(latest)));
+        return `FRAME ${frame.toString().padStart(3, '0')} / 260`;
     });
 
     return (
@@ -135,7 +138,7 @@ export default function GuardHUD({ scrollYProgress }: GuardHUDProps) {
 
                     {/* The pointer-events-auto allows this CTA to be completely clickable. */}
                     <div className="pointer-events-auto">
-                        <button className="px-10 py-5 bg-green-bright font-bold hover:brightness-110 transition-all duration-300 rounded-md tracking-wide shadow-[0_0_20px_rgba(34,197,94,0.2)] hover:shadow-[0_0_30px_rgba(34,197,94,0.4)] cursor-pointer" style={{ color: "#080C0A" }}>
+                        <button onClick={openDemoModal} className="px-10 py-5 bg-green-bright font-bold hover:brightness-110 transition-all duration-300 rounded-md tracking-wide shadow-[0_0_20px_rgba(34,197,94,0.2)] hover:shadow-[0_0_30px_rgba(34,197,94,0.4)] cursor-pointer" style={{ color: "#080C0A" }}>
                             REQUEST A DEMO
                         </button>
                     </div>
