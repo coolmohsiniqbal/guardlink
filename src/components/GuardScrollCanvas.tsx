@@ -21,19 +21,19 @@ export default function GuardScrollCanvas({
     // Preload images
     useEffect(() => {
         let loadedCount = 0;
+        const allImages = new Array<HTMLImageElement>(totalFrames);
 
-        const loadFrame = (index: number) => {
+        const loadFrame = (index: number): Promise<HTMLImageElement> => {
             return new Promise<HTMLImageElement>((resolve) => {
                 const img = new window.Image();
                 const frameNum = (index + 1).toString().padStart(3, "0");
-                img.src = `${imageFolderPath}${frameNum}.png`;
+                img.src = `${imageFolderPath}${frameNum}.webp`;
                 img.onload = () => {
                     loadedCount++;
                     setImagesLoaded(loadedCount);
                     resolve(img);
                 };
                 img.onerror = () => {
-                    console.error(`Failed to load ${img.src}`);
                     loadedCount++;
                     setImagesLoaded(loadedCount);
                     resolve(img);
@@ -42,12 +42,30 @@ export default function GuardScrollCanvas({
         };
 
         const preloadAll = async () => {
-            const promises = [];
-            for (let i = 0; i < totalFrames; i++) {
-                promises.push(loadFrame(i));
+            // Phase 1: load first 30 frames immediately so canvas can paint fast
+            const PRIORITY_COUNT = Math.min(30, totalFrames);
+            const priorityPromises = [];
+            for (let i = 0; i < PRIORITY_COUNT; i++) {
+                priorityPromises.push(loadFrame(i));
             }
-            const resolvedImages = await Promise.all(promises);
-            setImages(resolvedImages);
+            const priorityFrames = await Promise.all(priorityPromises);
+            for (let i = 0; i < PRIORITY_COUNT; i++) {
+                allImages[i] = priorityFrames[i];
+            }
+            // Make the first batch available immediately for rendering
+            setImages([...allImages]);
+
+            // Phase 2: load remaining frames in background
+            const remainingPromises = [];
+            for (let i = PRIORITY_COUNT; i < totalFrames; i++) {
+                remainingPromises.push(
+                    loadFrame(i).then((img) => {
+                        allImages[i] = img;
+                    })
+                );
+            }
+            await Promise.all(remainingPromises);
+            setImages([...allImages]);
         };
 
         preloadAll();

@@ -277,3 +277,24 @@ h1, h2, h3, h4, h5, h6 {
   background: transparent !important;
   border: none !important;
 }
+
+/* ── Mobile: constrain incident popup width ── */
+@media (max-width: 640px) {
+  .incident-popup-airbnb.leaflet-popup {
+    max-width: calc(100vw - 32px) !important;
+  }
+
+  .incident-popup-airbnb .leaflet-popup-content-wrapper {
+    max-width: calc(100vw - 32px) !important;
+  }
+
+  .incident-popup-airbnb .leaflet-popup-content {
+    max-width: calc(100vw - 32px) !important;
+  }
+
+  /* Tighten popup card inner text on mobile */
+  .incident-popup-airbnb .leaflet-popup-content > div {
+    min-width: unset !important;
+    max-width: calc(100vw - 32px) !important;
+  }
+}

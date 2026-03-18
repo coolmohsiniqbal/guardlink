@@ -37,7 +37,7 @@ export default function CommandCenter() {
 
           {/* CAROUSEL CONTROLS */}
           <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-6 bg-[#162018]/90 backdrop-blur-md border border-[#1E2E22] rounded-full px-6 py-3 shadow-2xl">
-            <button onClick={prevView} className="p-1.5 hover:bg-[#1E2E22] rounded-full text-[#94A3B8] hover:text-white transition-colors cursor-pointer">
+            <button onClick={prevView} aria-label="Previous view" className="p-1.5 hover:bg-[#1E2E22] rounded-full text-[#94A3B8] hover:text-white transition-colors cursor-pointer">
               <ChevronLeft className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-3">
@@ -45,7 +45,7 @@ export default function CommandCenter() {
                 <button key={v} onClick={() => setActiveIndex(i)} className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${activeIndex === i ? 'w-8 bg-[#22C55E]' : 'w-2.5 bg-[#1E2E22] hover:bg-[#94A3B8]'}`} aria-label={`View ${v}`} />
               ))}
             </div>
-            <button onClick={nextView} className="p-1.5 hover:bg-[#1E2E22] rounded-full text-[#94A3B8] hover:text-white transition-colors cursor-pointer">
+            <button onClick={nextView} aria-label="Next view" className="p-1.5 hover:bg-[#1E2E22] rounded-full text-[#94A3B8] hover:text-white transition-colors cursor-pointer">
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>

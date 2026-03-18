@@ -278,7 +278,7 @@ function BookDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                                     transition: "all 0.15s",
                                     zIndex: 20,
                                 }}
-                                onMouseEnter={(e) => {
+                                 onMouseEnter={(e) => {
                                     e.currentTarget.style.color = "#ffffff";
                                     e.currentTarget.style.background = "rgba(13,18,16,0.95)";
                                 }}
@@ -286,6 +286,7 @@ function BookDemoModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                                     e.currentTarget.style.color = "rgba(255,255,255,0.7)";
                                     e.currentTarget.style.background = "rgba(13,18,16,0.85)";
                                 }}
+                                aria-label="Close modal"
                             >
                                 <X size={16} />
                             </button>

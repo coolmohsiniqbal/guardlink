@@ -219,8 +219,8 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                 closeButton={false}
                                 closeOnClick={false}
                                 autoClose={false}
-                                maxWidth={300}
-                                minWidth={260}
+                                maxWidth={280}
+                                minWidth={220}
                             >
                                 <div style={{
                                     background: "linear-gradient(135deg, #162018, #0F1510)",
@@ -229,7 +229,7 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                     overflow: "hidden",
                                     fontFamily: "'Mona Sans', Inter, system-ui, sans-serif",
                                     boxShadow: `0 20px 40px rgba(0,0,0,0.6), 0 0 20px ${t.dim}`,
-                                    minWidth: "240px",
+                                    minWidth: "200px",
                                     position: "relative",
                                 }}>
                                     {/* ── Close button removed ── */}
@@ -285,7 +285,6 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                         padding: "14px 16px 12px",
                                         borderBottom: "1px solid #1E2E22",
                                         display: "flex", alignItems: "center", justifyContent: "space-between",
-                                        paddingRight: "42px",
                                     }}>
                                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                             <div style={{

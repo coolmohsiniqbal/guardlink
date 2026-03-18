@@ -44,7 +44,7 @@ export default function Home() {
         <div className="sticky top-0 h-screen w-full overflow-hidden hero-gradient">
           <GuardScrollCanvas
             scrollYProgress={canvasProgress}
-            totalFrames={260}
+            totalFrames={241}
             imageFolderPath="/images/guardlink-sequence/"
           />
           <IncidentMap scrollYProgress={scrollYProgress} />
