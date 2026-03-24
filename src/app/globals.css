@@ -41,8 +41,8 @@
   --color-accent-blue-lt: #16A34A;
   --color-alert-red: #EF4444;
   --color-text-primary: #E2E8F0;
-  --color-text-muted: #94A3B8;
-  --color-text-dim: #334155;
+  --color-text-muted: #CBD5E1;
+  --color-text-dim: #94A3B8;
   --color-neutral-slate: #0F1510;
 
   /* ── Typography ── */
@@ -214,12 +214,17 @@ h1, h2, h3, h4, h5, h6 {
 
 .animate-pulse-dot {
   animation: pulse-dot 2s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 /* ── Incident marker ping animation ── */
 @keyframes incident-ping {
   0% { transform: scale(1); opacity: 0.4; }
   75%, 100% { transform: scale(2.5); opacity: 0; }
+}
+
+.incident-marker-ping {
+  will-change: transform, opacity;
 }
 
 @keyframes blink-cursor {

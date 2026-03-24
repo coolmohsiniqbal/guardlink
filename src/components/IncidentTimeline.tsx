@@ -73,28 +73,35 @@ export default function IncidentTimeline() {
         });
 
         // 2. MOCKUP SCRUB SEQUENCE
-        tl.fromTo(
-            "#mockup-alert",
-            { y: 300, opacity: 0, scale: 0.9 },
-            { y: 0, opacity: 1, scale: 1, duration: 1, ease: "power2.out" }
-        )
-        // Background phone shrinks slightly when alert comes in
-        .to("#mockup-base", { scale: 0.95, y: -20, duration: 1, opacity: 0.5 }, "<")
-        
-        // Both phones slide away, big Web UI scales in
-        .to(["#mockup-base", "#mockup-alert"], { y: 600, opacity: 0, duration: 1.5, ease: "power3.in" })
+        // Now that all images share the same aspect ratio, we simply crossfade between them
+        // PHASE 1 to 2: Switch image while holding position
+        tl.to("#mockup-base", { opacity: 0, duration: 0.5, ease: "none" })
         .fromTo(
-            "#mockup-web",
-            { scale: 0.8, opacity: 0, y: 100 },
-            { scale: 1, opacity: 1, y: 0, duration: 1.5, ease: "power3.out" },
+            "#mockup-alert",
+            { opacity: 0 },
+            { opacity: 1, duration: 0.5, ease: "none" },
             "<"
         )
-        // STEP 3 to 4: Web UI fades and Police Image scales in
-        .to("#mockup-web", { scale: 0.8, opacity: 0, y: -100, duration: 1, ease: "power2.in" })
+        // HOLD PHASE 2
+        .to("#mockup-alert", { duration: 0.5, ease: "none" })
+
+        // PHASE 2 to 3: Web UI
+        .to("#mockup-alert", { opacity: 0, duration: 0.5, ease: "none" })
+        .fromTo(
+            "#mockup-web",
+            { opacity: 0 },
+            { opacity: 1, duration: 0.5, ease: "none" },
+            "<"
+        )
+        // HOLD PHASE 3
+        .to("#mockup-web", { duration: 0.5, ease: "none" })
+
+        // PHASE 3 to 4: Arrest
+        .to("#mockup-web", { opacity: 0, duration: 0.5, ease: "none" })
         .fromTo(
             "#mockup-arrest",
-            { opacity: 0, scale: 1.1, y: 50 },
-            { opacity: 1, scale: 1, y: 0, duration: 1.5, ease: "power3.out" },
+            { opacity: 0 },
+            { opacity: 1, duration: 0.5, ease: "none" },
             "<"
         )
         // Final "Resolved" glow
@@ -169,37 +176,36 @@ export default function IncidentTimeline() {
                                 className="absolute z-0 w-[120%] h-[120%] bg-green-500/20 rounded-[40px] blur-[80px] pointer-events-none mix-blend-screen"
                             />
 
-                            {/* Base Phone */}
+                            {/* Initial Phase 1 Image */}
                             <img 
                                 id="mockup-base"
-                                src="/images/guardlink-app.png" 
-                                alt="GuardLink Mobile Base" 
-                                className="absolute z-20 w-auto h-[90%] object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)]"
+                                src={`/images/guardlink-app.webp?t=${Date.now()}`} 
+                                alt="Incident Recorded" 
+                                className="absolute z-20 w-full h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)]"
                             />
 
-                            {/* Alert Phone Overlay */}
+                            {/* Phase 2: Alert State */}
                             <img 
-                                id="mockup-alert" 
-                                src="/images/guardlink-app-alert.png" 
-                                alt="GuardLink Mobile Alert" 
-                                className="absolute z-30 w-auto h-[90%] object-contain drop-shadow-[0_30px_60px_rgba(0,0,0,0.9)]"
+                                id="mockup-alert"
+                                src={`/images/guardlink-app-alert.webp?t=${Date.now()}`} 
+                                alt="Officers Alerted" 
+                                className="absolute z-20 w-full h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)] opacity-0"
                             />
 
-                            {/* STEP 4: Police Arrested Visual */}
-                            <img 
-                                id="mockup-arrest"
-                                src="/images/guradlink-police-arrested.jpeg" 
-                                alt="Suspect Apprehended" 
-                                className="absolute z-10 w-[150%] max-w-none left-1/2 -translate-x-1/2 h-auto object-cover rounded-2xl drop-shadow-2xl border border-white/10"
-                                style={{ opacity: 0 }} // Hidden initially
-                            />
-
-                            {/* Web Dashboard */}
+                            {/* Phase 3: Web Dashboard */}
                             <img 
                                 id="mockup-web"
-                                src="/images/guardlink-web.png" 
-                                alt="GuardLink Web UI" 
-                                className="absolute z-10 w-[150%] max-w-none left-1/2 -translate-x-1/2 h-auto object-contain drop-shadow-2xl rounded-2xl border border-white/10"
+                                src={`/images/guardlink-web.webp?t=${Date.now()}`} 
+                                alt="Live View" 
+                                className="absolute z-10 w-full h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)] opacity-0"
+                            />
+
+                            {/* Phase 4: Arrested */}
+                            <img 
+                                id="mockup-arrest"
+                                src={`/images/guradlink-police-arrested.webp?t=${Date.now()}`} 
+                                alt="Suspect Apprehended" 
+                                className="absolute z-10 w-full h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)] opacity-0"
                             />
 
                         </div>

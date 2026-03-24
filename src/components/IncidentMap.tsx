@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
-import { motion, MotionValue, useTransform, useMotionValueEvent } from "framer-motion";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence, MotionValue, useTransform, useMotionValueEvent } from "framer-motion";
 
 import "leaflet/dist/leaflet.css";
 
@@ -60,7 +61,7 @@ const ALERTS = [
     {
         id: 1,
         type: "Fire" as const,
-        pos: [51.5390, -0.1426] as [number, number],
+        pos: [51.5050, -0.1426] as [number, number], // Adjusted down slightly to accommodate Armed Person at top
         location: "Camden Town",
         time: "2 min ago",
         severity: "Critical",
@@ -84,7 +85,7 @@ const ALERTS = [
     {
         id: 3,
         type: "Armed Person" as const,
-        pos: [51.4934, -0.1742] as [number, number],
+        pos: [51.5450, -0.1742] as [number, number], // Moved to top
         location: "South Kensington",
         time: "11 min ago",
         severity: "Critical",
@@ -151,12 +152,154 @@ const createMarker = (type: keyof typeof CFG, direction: "above" | "below") => {
  * 0.80       → 3rd marker appears
  * 0.82       → 3rd popup opens
  */
-const MARKER_THRESHOLDS = [0.68, 0.74, 0.80];
-const POPUP_THRESHOLDS = [0.70, 0.76, 0.82];
+const MARKER_THRESHOLDS = [0.55];
+const POPUP_THRESHOLDS = [0.57];
+
+/* ── Animate Map View on Scroll ── */
+function MapSequence({ visibleMarkers }: { visibleMarkers: number }) {
+    const map = useMap();
+    const prevVisible = useRef(0);
+
+    useEffect(() => {
+        if (visibleMarkers > prevVisible.current) {
+            const targetAlert = ALERTS[visibleMarkers - 1];
+            if (targetAlert) {
+                const offsetLat = targetAlert.popupDirection === "above" ? 0.002 : -0.002;
+                map.flyTo([targetAlert.pos[0] + offsetLat, targetAlert.pos[1]], 14, {
+                    duration: 0.8,
+                    easeLinearity: 0.25,
+                });
+            }
+        } else if (visibleMarkers < prevVisible.current) {
+            if (visibleMarkers === 0) {
+                map.flyTo([51.5300, -0.1400], 13, { duration: 0.8 });
+            } else {
+                const targetAlert = ALERTS[visibleMarkers - 1];
+                const offsetLat = targetAlert.popupDirection === "above" ? 0.002 : -0.002;
+                map.flyTo([targetAlert.pos[0] + offsetLat, targetAlert.pos[1]], 14, { duration: 0.8, easeLinearity: 0.25 });
+            }
+        }
+        prevVisible.current = visibleMarkers;
+    }, [visibleMarkers, map]);
+
+    useEffect(() => {
+        if (visibleMarkers === 0) {
+            // Ensure snap-back on load or hard reset
+            map.flyTo([51.5300, -0.1400], 13, { duration: 0 });
+        }
+    }, [map, visibleMarkers]);
+
+    return null;
+}
+
+/* ── Scroll Snapping Hook for Discrete Incident Steps ── */
+function useMapScrollSnapper(scrollYProgress: MotionValue<number>) {
+    useEffect(() => {
+        let isSnapping = false;
+
+        const handleWheel = (e: WheelEvent) => {
+            const v = scrollYProgress.get();
+            if (v < 0.47 || v > 0.85) return;
+            
+            if (Math.abs(e.deltaY) < 10) return;
+
+            if (isSnapping) {
+                e.preventDefault();
+                return;
+            }
+
+            const thresholds = [0.47, 0.55, 0.95];
+            const direction = e.deltaY > 0 ? 1 : -1;
+            const TOLERANCE = 0.02;
+
+            let targetV = -1;
+            if (direction === 1) { // Scrolling down
+                for (let i = 0; i < thresholds.length; i++) {
+                    if (thresholds[i] > v + TOLERANCE) {
+                        targetV = thresholds[i];
+                        break;
+                    }
+                }
+            } else { // Scrolling up
+                for (let i = thresholds.length - 1; i >= 0; i--) {
+                    if (thresholds[i] < v - TOLERANCE) {
+                        targetV = thresholds[i];
+                        break;
+                    }
+                }
+            }
+
+            if (targetV !== -1) {
+                e.preventDefault();
+                isSnapping = true;
+                const targetY = targetV * (window.innerHeight * 7); // 800vh container -> 700vh scroll
+                window.scrollTo({ top: targetY, behavior: 'smooth' });
+                setTimeout(() => { isSnapping = false; }, 1200);
+            }
+        };
+
+        let touchStartY = 0;
+        const handleTouchStart = (e: TouchEvent) => {
+            touchStartY = e.touches[0].clientY;
+        };
+        const handleTouchMove = (e: TouchEvent) => {
+            const v = scrollYProgress.get();
+            if (v < 0.47 || v > 0.85) return;
+            
+            if (isSnapping) {
+                e.preventDefault();
+                return;
+            }
+            
+            const touchEndY = e.touches[0].clientY;
+            const deltaY = touchStartY - touchEndY; // Positive means scrolled down
+            
+            if (Math.abs(deltaY) < 30) return; // Only snap on significant swipes
+
+            const thresholds = [0.47, 0.55, 0.95];
+            const direction = deltaY > 0 ? 1 : -1;
+            const TOLERANCE = 0.02;
+
+            let targetV = -1;
+            if (direction === 1) {
+                for (let i = 0; i < thresholds.length; i++) {
+                    if (thresholds[i] > v + TOLERANCE) {
+                        targetV = thresholds[i]; break;
+                    }
+                }
+            } else {
+                for (let i = thresholds.length - 1; i >= 0; i--) {
+                    if (thresholds[i] < v - TOLERANCE) {
+                        targetV = thresholds[i]; break;
+                    }
+                }
+            }
+
+            if (targetV !== -1) {
+                e.preventDefault();
+                isSnapping = true;
+                const targetY = targetV * (window.innerHeight * 7);
+                window.scrollTo({ top: targetY, behavior: 'smooth' });
+                setTimeout(() => { isSnapping = false; }, 1200);
+            }
+        };
+
+        window.addEventListener('wheel', handleWheel, { passive: false });
+        window.addEventListener('touchstart', handleTouchStart, { passive: true });
+        window.addEventListener('touchmove', handleTouchMove, { passive: false });
+
+        return () => {
+            window.removeEventListener('wheel', handleWheel);
+            window.removeEventListener('touchstart', handleTouchStart);
+            window.removeEventListener('touchmove', handleTouchMove);
+        };
+    }, [scrollYProgress]);
+}
 
 export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     const [mapReady, setMapReady] = useState(false);
     const [visibleMarkers, setVisibleMarkers] = useState(0);
+    const [selectedAlert, setSelectedAlert] = useState<typeof ALERTS[0] | null>(null);
     const [popupCount, setPopupCount] = useState(0);
     const markerRefs = useRef<(L.Marker | null)[]>([]);
     const mapKeyRef = useRef(Date.now());
@@ -170,9 +313,12 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
         };
     }, []);
 
-    const mapCenter: [number, number] = [51.5120, -0.1300]; // Shifted to encompass the wider spread
-    const mapOpacity = useTransform(scrollYProgress, [0.55, 0.65], [0, 1]);
-    const mapY = useTransform(scrollYProgress, [0.55, 0.65], [80, 0]);
+    const mapCenter: [number, number] = [51.5300, -0.1400]; // Re-centered to include the new top position
+    const mapOpacity = useTransform(scrollYProgress, [0.40, 0.47], [0, 1]);
+    const mapY = useTransform(scrollYProgress, [0.40, 0.47], [60, 0]);
+
+    // Apply scroll snapping to advance one incident at a time
+    useMapScrollSnapper(scrollYProgress);
 
     /* Show markers and popups one by one on scroll */
     useMotionValueEvent(scrollYProgress, "change", useCallback((v: number) => {
@@ -194,24 +340,27 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
     if (!mapReady) return null;
 
     return (
-        <motion.div style={{ opacity: mapOpacity, y: mapY }} className="absolute inset-0 z-0 bg-base">
+        <motion.div 
+            style={{ opacity: mapOpacity, y: mapY }} 
+            className="absolute inset-0 bg-base z-0"
+        >
             <MapContainer key={mapKeyRef.current} center={mapCenter} zoom={13} scrollWheelZoom={false} className="w-full h-full" zoomControl={false} attributionControl={false}>
                 <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
                 <MapController />
+                <MapSequence visibleMarkers={visibleMarkers} />
                 <StaggeredPopups markerRefs={markerRefs} popupCount={popupCount} />
 
                 {ALERTS.map((a, idx) => {
                     const t = CFG[a.type];
                     const s = SEV[a.severity] || SEV.Medium;
 
-                    /* Only render marker if scroll has reached its threshold */
-                    if (idx >= visibleMarkers) return null;
 
                     return (
                         <Marker
                             key={a.id}
                             position={a.pos}
                             icon={createMarker(a.type, a.popupDirection)}
+                            alt={`${a.type} marker at ${a.location}`}
                             ref={(el) => { markerRefs.current[idx] = el as L.Marker | null; }}
                         >
                             <Popup
@@ -219,8 +368,9 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                 closeButton={false}
                                 closeOnClick={false}
                                 autoClose={false}
-                                maxWidth={280}
-                                minWidth={220}
+                                autoPan={false}
+                                maxWidth={420}
+                                minWidth={380}
                             >
                                 <div style={{
                                     background: "linear-gradient(135deg, #162018, #0F1510)",
@@ -234,51 +384,7 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                 }}>
                                     {/* ── Close button removed ── */}
 
-                                    {/* ── Image (only for incidents with image) ── */}
-                                    {a.image && (
-                                        <div style={{
-                                            width: "100%",
-                                            height: "120px",
-                                            overflow: "hidden",
-                                            position: "relative",
-                                        }}>
-                                            <img
-                                                src={a.image}
-                                                alt={`${a.type} incident`}
-                                                style={{
-                                                    width: "100%",
-                                                    height: "100%",
-                                                    objectFit: "cover",
-                                                    display: "block",
-                                                }}
-                                            />
-                                            <div style={{
-                                                position: "absolute",
-                                                bottom: 0, left: 0, right: 0,
-                                                height: "50%",
-                                                background: "linear-gradient(to top, #162018, transparent)",
-                                            }} />
-                                            <div style={{
-                                                position: "absolute",
-                                                top: "8px", left: "8px",
-                                                padding: "2px 8px",
-                                                borderRadius: "4px",
-                                                background: "rgba(239,68,68,0.85)",
-                                                backdropFilter: "blur(4px)",
-                                                fontSize: "9px",
-                                                fontWeight: 800,
-                                                color: "#fff",
-                                                textTransform: "uppercase",
-                                                letterSpacing: "0.1em",
-                                                display: "flex",
-                                                alignItems: "center",
-                                                gap: "4px",
-                                            }}>
-                                                <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#fff", animation: "pulse-dot 1.5s ease-in-out infinite" }} />
-                                                LIVE
-                                            </div>
-                                        </div>
-                                    )}
+
 
                                     {/* ── Header ── */}
                                     <div style={{
@@ -290,9 +396,8 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                             <div style={{
                                                 width: "32px", height: "32px", borderRadius: "50%",
                                                 background: t.dim, border: `1.5px solid ${t.bdr}`,
-                                                display: "flex", alignItems: "center", justifyContent: "center",
+                                                display: "none", alignItems: "center", justifyContent: "center",
                                             }}>
-                                                <span dangerouslySetInnerHTML={{ __html: t.ico }} />
                                             </div>
                                             <div>
                                                 <div style={{ fontSize: "13px", fontWeight: 700, color: "#E2E8F0", letterSpacing: "-0.01em" }}>{a.type}</div>
@@ -308,11 +413,9 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                         </p>
                                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
                                                 <span style={{ fontSize: "11px", color: "#94A3B8" }}>{a.time}</span>
                                             </div>
                                             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={t.c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
                                                 <span style={{ fontSize: "11px", fontFamily: "JetBrains Mono, monospace", color: t.c, letterSpacing: "0.05em" }}>{a.officer}</span>
                                             </div>
                                         </div>
@@ -327,7 +430,13 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
                                         <span style={{ fontSize: "10px", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.08em", color: "#334155" }}>
                                             Alert #{8490 + a.id}
                                         </span>
-                                        <div style={{ fontSize: "11px", fontWeight: 600, color: t.c, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}>
+                                        <div 
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setSelectedAlert(a);
+                                            }}
+                                            style={{ fontSize: "11px", fontWeight: 600, color: t.c, cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}
+                                        >
                                             View details
                                             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                                         </div>
@@ -342,6 +451,74 @@ export default function IncidentMap({ scrollYProgress }: IncidentMapProps) {
             {/* Vignette overlay */}
             <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-base to-transparent pointer-events-none z-10" />
             <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-base to-transparent pointer-events-none z-10" />
+
+            {/* ── INCIDENT DETAIL MODAL ── */}
+            {typeof window !== "undefined" && createPortal(
+                <AnimatePresence>
+                    {selectedAlert && (
+                        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto pointer-events-auto">
+                            <motion.div 
+                                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                                className="w-full max-w-xl bg-[#0F1510] border border-[#1E2E22] rounded-[32px] overflow-hidden shadow-[0_0_100px_rgba(34,197,94,0.15)] flex flex-col relative"
+                            >
+                                <div className="p-8 md:p-10 flex flex-col">
+                                    {/* Header */}
+                                    <div className="flex items-center justify-between mb-8">
+                                        <div className="flex items-center gap-3">
+                                            <div className={`w-2.5 h-2.5 rounded-full animate-pulse ${selectedAlert.severity === 'Critical' ? 'bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.5)]' : 'bg-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.5)]'}`}></div>
+                                            <span className="font-mono text-[10px] tracking-[0.25em] text-[#94A3B8] uppercase">{selectedAlert.severity} PRIORITY</span>
+                                        </div>
+                                        <button 
+                                            onClick={() => setSelectedAlert(null)}
+                                            className="w-10 h-10 flex items-center justify-center hover:bg-white/5 rounded-full transition-colors text-[#94A3B8] hover:text-white border border-white/5"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                        </button>
+                                    </div>
+
+                                    <div className="mb-8">
+                                        <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">{selectedAlert.type}</h2>
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></div>
+                                            <p className="text-[#22C55E] font-mono text-xs uppercase tracking-widest">{selectedAlert.location}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4 mb-8">
+                                        <div className="bg-[#080C0A] p-5 rounded-2xl border border-[#1E2E22] group hover:border-[#22C55E]/30 transition-colors">
+                                            <div className="text-[10px] text-[#64748B] font-mono uppercase mb-1.5 tracking-wider">LOGGED</div>
+                                            <div className="text-[#E2E8F0] text-sm font-semibold">{selectedAlert.time}</div>
+                                        </div>
+                                        <div className="bg-[#080C0A] p-5 rounded-2xl border border-[#1E2E22] group hover:border-[#22C55E]/30 transition-colors">
+                                            <div className="text-[10px] text-[#64748B] font-mono uppercase mb-1.5 tracking-wider">PRIMARY UNIT</div>
+                                            <div className="text-[#E2E8F0] text-sm font-semibold">{selectedAlert.officer}</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mb-10">
+                                        <div className="text-[10px] text-[#64748B] font-mono uppercase mb-3 tracking-wider">INCIDENT SUMMARY</div>
+                                        <p className="text-[#94A3B8] text-sm leading-relaxed bg-[#080C0A]/40 p-5 rounded-2xl border border-[#1E2E22]">
+                                            {selectedAlert.desc}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex gap-3">
+                                        <button className="flex-[1.5] bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-lg hover:shadow-red-900/40 text-sm tracking-wide">
+                                            DISPATCH REINFORCEMENTS
+                                        </button>
+                                        <button className="flex-1 border border-[#1E2E22] hover:bg-white/5 text-white font-bold rounded-2xl transition-all text-sm tracking-wide">
+                                            LOG EVIDENCE
+                                        </button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </div>
+                    )}
+                </AnimatePresence>,
+                document.body
+            )}
         </motion.div>
     );
 }

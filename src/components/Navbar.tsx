@@ -72,6 +72,7 @@ export default function Navbar() {
                 onMouseLeave={() => setActiveMenu(null)}
             >
                 <motion.nav
+                    initial={{ maxWidth: 860 }}
                     animate={{
                         marginTop: scrolled ? 8 : 16,
                         maxWidth: scrolled ? 1200 : 860,

@@ -7,9 +7,6 @@ import {
     useTransform,
     useMotionValueEvent,
 } from "framer-motion";
-import PhoneMockup from "./PhoneMockup";
-import PhoneMockupAlert from "./PhoneMockupAlert";
-import TabletMockup from "./TabletMockup";
 
 /* ══════════════════════════════════════════════════════════
    COLOUR SYSTEM
@@ -64,32 +61,28 @@ const STEPS: Step[] = [
         heading: "Incident Recorded",
         description:
             "A security officer instantly logs the incident from their mobile — time, location, and full details captured on the GuardLink network.",
-        image:
-            "https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=1200",
+        image: `/images/guardlink-app.webp?t=${Date.now()}`,
     },
     {
         num: "02",
         heading: "Officers Nearby Alerted",
         description:
             "Nearby officers receive an instant alert with suspect details and incident type, enabling immediate coordinated response.",
-        image:
-            "https://images.unsplash.com/photo-1582139329536-e7284fece509?w=1200",
+        image: `/images/guardlink-app-alert.webp?t=${Date.now()}`,
     },
     {
         num: "03",
         heading: "Law Enforcement Informed",
         description:
             "Law enforcement view live incident details via the GuardLink dashboard — fully briefed before they arrive on scene.",
-        image:
-            "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200",
+        image: `/images/guardlink-web.webp?t=${Date.now()}`,
     },
     {
         num: "04",
         heading: "Suspect Arrested",
         description:
             "Swift arrest made using real-time intelligence shared across the GuardLink network between officers on the ground.",
-        image:
-            "https://images.unsplash.com/photo-1613051341079-01c872c28c28?w=1200",
+        image: `/images/guradlink-police-arrested.webp?t=${Date.now()}`,
     },
 ];
 
@@ -432,117 +425,38 @@ export default function HowItWorksTimeline() {
                         className="w-1/2 h-full relative flex items-center justify-center pt-[40px] pb-8 pl-6 pr-16"
                         style={{ background: "#080C0A" }}
                     >
-                        {/* ── Step 1: PhoneMockup ── */}
                         <div
-                            className="absolute inset-0 flex items-center justify-center transition-all duration-[800ms] ease-out pt-[40px] pb-8 pl-6 pr-16"
-                            style={{
-                                opacity: activeIndex === 0 && hasEntered ? 1 : 0,
-                                transform: activeIndex === 0 && hasEntered ? "translateY(0) scale(1)" : activeIndex > 0 ? "translateY(-8%) scale(0.97)" : "translateY(30px) scale(0.97)",
-                                zIndex: activeIndex === 0 ? 3 : 1,
-                                pointerEvents: activeIndex === 0 ? "auto" : "none",
-                            }}
-                        >
-                            <PhoneMockup calloutStep={calloutStep} />
-                        </div>
-
-                        {/* ── Step 2: PhoneMockupAlert ── */}
-                        <div
-                            className="absolute inset-0 flex items-center justify-center transition-all duration-[600ms] ease-in-out pt-[40px] pb-8 pl-6 pr-16"
-                            style={{
-                                opacity: activeIndex === 1 ? 1 : 0,
-                                transform: activeIndex === 1 ? "translateY(0)" : activeIndex < 1 ? "translateY(8%)" : "translateY(-8%)",
-                                zIndex: activeIndex === 1 ? 3 : 1,
-                                pointerEvents: activeIndex === 1 ? "auto" : "none",
-                            }}
-                        >
-                            <PhoneMockupAlert calloutStep={calloutStep2} />
-                        </div>
-
-                        {/* ── Step 3: LaptopMockup ── */}
-                        <div
-                            className="absolute inset-0 flex items-center justify-center transition-all duration-[800ms] ease-out pt-[40px] pb-8 pl-6 pr-16"
-                            style={{
-                                opacity: activeIndex === 2 ? 1 : 0,
-                                transform: activeIndex === 2 ? "translateY(0)" : activeIndex < 2 ? "translateY(8%)" : "translateY(-8%)",
-                                zIndex: activeIndex === 2 ? 3 : 1,
-                                pointerEvents: activeIndex === 2 ? "auto" : "none",
-                            }}
-                        >
-                            <TabletMockup calloutStep={calloutStep3} />
-                        </div>
-
-                        {/* ── Step 4: Image container ── */}
-                        <div
-                            className="relative w-full h-[calc(100vh-16rem)] rounded-xl overflow-hidden transition-all duration-[600ms] ease-in-out"
+                            className="relative w-full h-auto max-w-[650px] xl:max-w-[750px] rounded-[28px] overflow-hidden transition-all duration-[600ms] ease-in-out"
                             style={{
                                 boxShadow: `0 0 40px ${c.glow}, 0 8px 32px rgba(0,0,0,0.4)`,
-                                opacity: activeIndex > 2 ? 1 : 0,
                             }}
                         >
                             {STEPS.map((step, i) => {
-                                if (i <= 2) return null;
                                 const isActive = i === activeIndex;
                                 const isPast = i < activeIndex;
 
                                 return (
-                                    <div
+                                    <img
                                         key={i}
-                                        className="absolute inset-0 transition-all duration-[600ms] ease-in-out"
+                                        src={step.image}
+                                        alt={step.heading}
+                                        className="w-full h-auto object-cover transition-all duration-[800ms] ease-in-out"
                                         style={{
+                                            position: i === 0 ? "relative" : "absolute",
+                                            top: 0,
+                                            left: 0,
                                             opacity: isActive ? 1 : 0,
-                                            transform: isActive
-                                                ? "translateY(0)"
-                                                : isPast
-                                                    ? "translateY(-8%)"
-                                                    : "translateY(8%)",
-                                            zIndex: isActive ? 2 : 1,
+                                            zIndex: isActive ? 10 : 1,
+                                            display: "block",
+                                            transform: isActive 
+                                                ? "translateY(0) scale(1)" 
+                                                : isPast 
+                                                    ? "translateY(-4%) scale(0.98)" 
+                                                    : "translateY(4%) scale(0.98)",
                                         }}
-                                    >
-                                        <img
-                                            src={step.image}
-                                            alt={step.heading}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    </div>
+                                    />
                                 );
                             })}
-
-                            {/* Colour tint overlay */}
-                            <div
-                                className="absolute inset-0 pointer-events-none z-10 transition-all duration-[600ms] ease-in-out"
-                                style={{
-                                    background: c.tint,
-                                    mixBlendMode: "color-dodge",
-                                    opacity: 0.6,
-                                }}
-                            />
-
-                            {/* Left edge gradient */}
-                            <div
-                                className="absolute inset-0 pointer-events-none z-10"
-                                style={{
-                                    background:
-                                        "linear-gradient(to right, #080C0A 0%, transparent 40%)",
-                                }}
-                            />
-
-                            {/* Bottom gradient */}
-                            <div
-                                className="absolute inset-0 pointer-events-none z-10"
-                                style={{
-                                    background:
-                                        "linear-gradient(to top, #080C0A 0%, transparent 40%)",
-                                }}
-                            />
-
-                            {/* Top gradient */}
-                            <div
-                                className="absolute inset-0 pointer-events-none z-10"
-                                style={{
-                                    background:
-                                        "linear-gradient(to bottom, #080C0A 0%, transparent 20%)",
-                                }}
-                            />
                         </div>
                     </div>
                 </div>

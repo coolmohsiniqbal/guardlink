@@ -28,10 +28,10 @@ export default function GuardHUD({ scrollYProgress }: GuardHUDProps) {
     const p4Y = useTransform(scrollYProgress, [0.90, 0.95], [20, 0]);
 
     // Global HUD Frame Counter
-    const frameRaw = useTransform(scrollYProgress, [0, 0.5], [1, 260]);
+    const frameRaw = useTransform(scrollYProgress, [0, 0.5], [1, 241]);
     const frameCounter = useTransform(frameRaw, (latest) => {
-        const frame = Math.min(260, Math.max(1, Math.floor(latest)));
-        return `FRAME ${frame.toString().padStart(3, '0')} / 260`;
+        const frame = Math.min(241, Math.max(1, Math.floor(latest)));
+        return `FRAME ${frame.toString().padStart(3, '0')} / 241`;
     });
 
     return (
@@ -75,7 +75,7 @@ export default function GuardHUD({ scrollYProgress }: GuardHUDProps) {
 
                 {/* Left Rail */}
                 <div className="absolute left-8 top-1/2 -translate-y-1/2 -rotate-90 origin-left">
-                    <span className="font-mono text-[10px] text-steel tracking-[0.3em] uppercase opacity-60">
+                    <span className="font-mono text-[10px] text-steel tracking-[0.3em] uppercase opacity-80">
                         {HUD_DATA.phases.phase2.platformVersion}
                     </span>
                 </div>
